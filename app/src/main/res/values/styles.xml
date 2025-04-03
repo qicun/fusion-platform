@@ -1,0 +1,27 @@
+<resources>
+
+    <style name="systemui_content_textview_define_24">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">@color/content_normal_white</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="systemui_content_textview_des_24">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">@color/content_normal_white</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="systemui_content_textview_define_30">
+        <item name="android:textSize">30sp</item>
+        <item name="android:textColor">@color/content_normal_white</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="systemui_content_textview_define_32">
+        <item name="android:textSize">32sp</item>
+        <item name="android:textColor">@color/content_normal_white</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+</resources>
