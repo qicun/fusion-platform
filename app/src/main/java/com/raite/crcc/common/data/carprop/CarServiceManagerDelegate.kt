@@ -1,12 +1,12 @@
-package com.raite.crcc.systemui.data.carservice
+package com.raite.crcc.common.data.carprop
 
 import android.car.Car
 import android.os.Handler
 import android.os.Looper
-import com.raite.crcc.systemui.Constants
-import com.raite.crcc.systemui.util.LogUtil
-import com.raite.crcc.systemui.util.appContext
-import com.raite.crcc.systemui.util.customScope
+import com.raite.crcc.common.Constants
+import com.raite.crcc.common.util.LogUtil
+import com.raite.crcc.common.util.appContext
+import com.raite.crcc.common.util.customScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

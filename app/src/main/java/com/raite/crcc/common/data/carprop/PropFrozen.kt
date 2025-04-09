@@ -1,7 +1,7 @@
-package com.raite.crcc.systemui.data.carservice
+package com.raite.crcc.common.data.carprop
 
 import android.os.SystemClock
-import com.raite.crcc.systemui.util.LogUtil
+import com.raite.crcc.common.util.LogUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow

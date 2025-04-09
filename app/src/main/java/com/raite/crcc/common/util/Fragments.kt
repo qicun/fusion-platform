@@ -1,4 +1,4 @@
-package com.raite.crcc.systemui.util
+package com.raite.crcc.common.util
 
 import androidx.annotation.MainThread
 import androidx.fragment.app.FragmentManager
@@ -11,7 +11,7 @@ import androidx.fragment.app.FragmentTransaction
  * 2、commitNowAllowingStateLoss()
  */
 @MainThread
-inline fun FragmentManager.commitWithDefault(
+fun FragmentManager.commitWithDefault(
     body: FragmentTransaction.() -> Unit
 ) {
     val transaction = beginTransaction()

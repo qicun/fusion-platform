@@ -1,4 +1,4 @@
-package com.raite.crcc.systemui.data.carservice
+package com.raite.crcc.common.data.carprop
 
 data class PropertyValueGroup<T>(
     val value: PropertyValue<T>? = null,

@@ -1,11 +1,11 @@
-package com.raite.crcc.systemui.data.carservice
+package com.raite.crcc.common.data.carprop
 
 import android.car.hardware.CarPropertyValue
 import android.car.hardware.property.CarPropertyManager.CarPropertyEventCallback
 import android.os.SystemClock
-import com.raite.crcc.systemui.Constants
-import com.raite.crcc.systemui.util.LogUtil
-import com.raite.crcc.systemui.util.defaultLog
+import com.raite.crcc.common.Constants
+import com.raite.crcc.common.util.LogUtil
+import com.raite.crcc.common.util.defaultLog
 
 /**
  * 处理单个 android car property 的读写，监听变化与更新

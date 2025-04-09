@@ -1,10 +1,8 @@
-package com.raite.crcc.systemui.data.carservice
+package com.raite.crcc.common.data.carprop
 
-import android.car.Car
-import com.raite.crcc.systemui.util.LogUtil
-import com.raite.crcc.systemui.util.customScope
+import com.raite.crcc.common.util.LogUtil
+import com.raite.crcc.common.util.customScope
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -44,7 +42,10 @@ class CarProp<PropValueType, T>(
      * 数据转换，内部定义的类型转换为写入 car property 的数据类型。参考 vhal 定义，读写转换可能不对等
      */
     private val mWriteValueParser: (T.() -> PropValueType?)? = null,
-    private val mCarService: StateFlow<Car?> = CarServiceManagerDelegate.remoteCarService,
+    /**
+     * 信号交互模式
+     */
+    private val mPropMode: PropMode = PropMode(),
 ) {
 
     private val mObjectTag by lazy {
@@ -73,11 +74,20 @@ class CarProp<PropValueType, T>(
     )
 
     private fun propOpsRemoteReader(): PropertyValue<T>? {
-        return mCarPropOps.readValue()
+        return if (mPropMode.hasFlag(PropMode.READ)) {
+            mCarPropOps.readValue()
+        } else {
+            LogUtil.i(mObjectTag, "mPropMode not support read")
+            null
+        }
     }
 
     private fun propOpsRemoteWriter(value: T) {
-        mCarPropOps.writeValue(value)
+        if (mPropMode.hasFlag(PropMode.WRITE)) {
+            mCarPropOps.writeValue(value)
+        } else {
+            LogUtil.i(mObjectTag, "mPropMode not support write")
+        }
     }
 
     private fun carPropOpsOnValueUpdate(value: PropertyValue<T>) {
@@ -91,16 +101,24 @@ class CarProp<PropValueType, T>(
      * 更新频率，范围 [0.0-100.0]
      */
     fun updateRate(updateRateHz: Float) {
-        mCarPropOps.registerCallback(updateRateHz)
+        if (mPropMode.hasFlag(PropMode.CHANGE)) {
+            mCarPropOps.registerCallback(updateRateHz)
+        } else {
+            LogUtil.i(mObjectTag, "mPropMode not support change")
+        }
     }
 
     init {
         LogUtil.i(mObjectTag, "init [$mPropertyName]")
         mScope.launch {
-            mCarService.collectLatest {
+            CarServiceManagerDelegate.remoteCarService.collectLatest {
                 if (it != null) {
-                    mCarPropOps.registerCallback()
-                    mPropOps.requestUpdateValueFromRemote()
+                    if (mPropMode.hasFlag(PropMode.CHANGE)) {
+                        mCarPropOps.registerCallback()
+                    }
+                    if (mPropMode.hasFlag(PropMode.READ)) {
+                        mPropOps.requestUpdateValueFromRemote()
+                    }
                 }
             }
         }

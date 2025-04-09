@@ -1,4 +1,4 @@
-package com.raite.crcc.systemui.data.type
+package com.raite.crcc.common.data.type
 
 /**
  * 开关类型功能状态

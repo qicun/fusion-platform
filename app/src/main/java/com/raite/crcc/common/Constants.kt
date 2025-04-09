@@ -1,8 +1,13 @@
-package com.raite.crcc.systemui
+package com.raite.crcc.common
 
 interface Constants {
 
     companion object {
+        /**
+         * log 日志输出的统一 tag
+         */
+        const val LOG_GROUP_TAG = "CrccSystemUI"
+
         /**
          * 全局 debug 开关
          */

@@ -7,9 +7,9 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.raite.crcc.common.util.LogUtil
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.databinding.FragmentMainBinding
-import com.raite.crcc.systemui.util.LogUtil
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 

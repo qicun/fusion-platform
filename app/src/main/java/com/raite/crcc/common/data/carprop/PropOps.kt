@@ -1,8 +1,8 @@
-package com.raite.crcc.systemui.data.carservice
+package com.raite.crcc.common.data.carprop
 
-import com.raite.crcc.systemui.Constants
-import com.raite.crcc.systemui.util.LogUtil
-import com.raite.crcc.systemui.util.defaultLog
+import com.raite.crcc.common.Constants
+import com.raite.crcc.common.util.LogUtil
+import com.raite.crcc.common.util.defaultLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
  * @see [updateLocalAndRemoteWithDefault]
  * @see [requestUpdateValueFromRemote]
  * @see [deliverRemoteValueToLocal]
- * @see [updateSignEnable]
+ * @see [updateValue]
  * @see [PropFrozen]
  */
 class PropOps<T>(

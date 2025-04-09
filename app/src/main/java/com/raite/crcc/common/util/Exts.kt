@@ -1,4 +1,4 @@
-package com.raite.crcc.systemui.util
+package com.raite.crcc.common.util
 
 import android.content.Context
 import android.os.SystemClock

@@ -1,4 +1,4 @@
-package com.raite.crcc.systemui.data.carservice
+package com.raite.crcc.common.data.carprop
 
 import android.car.VehicleAreaDoor
 import android.car.VehicleAreaMirror

@@ -1,12 +1,12 @@
-package com.raite.crcc.systemui.data.systemui
+package com.raite.crcc.systemui.data.cluster
 
-import com.raite.crcc.systemui.Constants
-import com.raite.crcc.systemui.data.carservice.CarProp
-import com.raite.crcc.systemui.data.carservice.CarVehicleArea
-import com.raite.crcc.systemui.data.carservice.CarVehiclePropertyType
-import com.raite.crcc.systemui.data.carservice.PropertyValue
-import com.raite.crcc.systemui.data.type.SwitchState
-import com.raite.crcc.systemui.util.LogUtil
+import com.raite.crcc.common.Constants
+import com.raite.crcc.common.data.carprop.CarProp
+import com.raite.crcc.common.data.carprop.CarVehicleArea
+import com.raite.crcc.common.data.carprop.CarVehiclePropertyType
+import com.raite.crcc.common.data.carprop.PropertyValue
+import com.raite.crcc.common.data.type.SwitchState
+import com.raite.crcc.common.util.LogUtil
 
 object ClusterManagerService {
 

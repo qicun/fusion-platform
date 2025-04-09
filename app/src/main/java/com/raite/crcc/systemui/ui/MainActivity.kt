@@ -2,9 +2,9 @@ package com.raite.crcc.systemui.ui
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import com.raite.crcc.common.util.commitWithDefault
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.ui.main.MainFragment
-import com.raite.crcc.systemui.util.commitWithDefault
 
 class MainActivity : AppCompatActivity(R.layout.activity_main) {
 
