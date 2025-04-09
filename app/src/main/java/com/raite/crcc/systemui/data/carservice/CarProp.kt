@@ -1,7 +1,6 @@
 package com.raite.crcc.systemui.data.carservice
 
 import android.car.Car
-import com.raite.crcc.systemui.data.type.SwitchEnable
 import com.raite.crcc.systemui.util.LogUtil
 import com.raite.crcc.systemui.util.customScope
 import kotlinx.coroutines.CoroutineScope
@@ -18,7 +17,7 @@ class CarProp<PropValueType, T>(
     /**
      * prop 初始值
      */
-    private val mInitValue: T,
+    private val mInitValue: PropertyValue<T>,
     /**
      * 更新冻结操作，多个 PropOps 可共用同一个 Frozen
      */
@@ -40,11 +39,11 @@ class CarProp<PropValueType, T>(
     /**
      * 数据转换，从 car property 读取的数据转换为内部定义类型。参考 vhal 定义，读写转换可能不对等
      */
-    private val mReadValueParser: PropValueType?.() -> T,
+    private val mReadValueParser: (PropValueType?.() -> T?)? = null,
     /**
      * 数据转换，内部定义的类型转换为写入 car property 的数据类型。参考 vhal 定义，读写转换可能不对等
      */
-    private val mWriteValueParser: T.() -> PropValueType?,
+    private val mWriteValueParser: (T.() -> PropValueType?)? = null,
     private val mCarService: StateFlow<Car?> = CarServiceManagerDelegate.remoteCarService,
 ) {
 
@@ -71,10 +70,9 @@ class CarProp<PropValueType, T>(
         mReadValueParser = mReadValueParser,
         mWriteValueParser = mWriteValueParser,
         mOnValueUpdate = { carPropOpsOnValueUpdate(this) },
-        mSignEnableUpdater = { carPropOpsSignEnableUpdater(this) },
     )
 
-    private fun propOpsRemoteReader(): T? {
+    private fun propOpsRemoteReader(): PropertyValue<T>? {
         return mCarPropOps.readValue()
     }
 
@@ -82,12 +80,8 @@ class CarProp<PropValueType, T>(
         mCarPropOps.writeValue(value)
     }
 
-    private fun carPropOpsOnValueUpdate(value: T) {
+    private fun carPropOpsOnValueUpdate(value: PropertyValue<T>) {
         mPropOps.deliverRemoteValueToLocal(value)
-    }
-
-    private fun carPropOpsSignEnableUpdater(signEnable: SwitchEnable) {
-        mPropOps.updateSignEnable(signEnable)
     }
 
     val propOps: PropOps<T>

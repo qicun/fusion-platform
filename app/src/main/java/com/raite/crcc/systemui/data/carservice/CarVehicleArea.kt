@@ -8,6 +8,9 @@ import android.car.VehicleAreaWindow
 
 sealed class CarVehicleArea private constructor() {
 
+    /**
+     * 没有特殊的指定区域
+     */
     data object Global : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaType.VEHICLE_AREA_TYPE_GLOBAL
@@ -15,198 +18,189 @@ sealed class CarVehicleArea private constructor() {
     }
 
     /**
-     * 主驾车门位置
+     * 第一排左侧车门
      */
-    data object FrontLeftDoor : CarVehicleArea() {
+    data object DoorRow1Left : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaDoor.DOOR_ROW_1_LEFT
         }
     }
 
     /**
-     * 副驾车门位置
+     * 第一排右侧车门
      */
-    data object FrontRightDoor : CarVehicleArea() {
+    data object DoorRow1Right : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaDoor.DOOR_ROW_1_RIGHT
         }
     }
 
     /**
-     * 左后车门位置
+     * 第二排左侧车门
      */
-    data object RearLeftDoor : CarVehicleArea() {
+    data object DoorRow2Left : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaDoor.DOOR_ROW_2_LEFT
         }
     }
 
     /**
-     * 右后车门位置
+     * 第二排右侧车门
      */
-    data object RearRightDoor : CarVehicleArea() {
+    data object DoorRow2Right : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaDoor.DOOR_ROW_2_RIGHT
         }
     }
 
     /**
-     * 尾门位置
+     * 尾门
      */
-    data object TrunkDoor : CarVehicleArea() {
+    data object DoorRear : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaDoor.DOOR_REAR
         }
     }
 
     /**
-     * 左前车窗控制-车窗位置状态
+     * 第一排左侧车窗
      */
-    data object FrontLeftWindow : CarVehicleArea() {
+    data object WindowRow1Left : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaWindow.WINDOW_ROW_1_LEFT
         }
     }
 
     /**
-     * 右前车窗控制-车窗位置状态
+     * 第一排右侧车窗
      */
-    data object FrontRightWindow : CarVehicleArea() {
+    data object WindowRow1Right : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaWindow.WINDOW_ROW_1_RIGHT
         }
     }
 
     /**
-     * 左后车窗控制-车窗位置状态
+     * 第二排左侧车窗
      */
-    data object RearLeftWindow : CarVehicleArea() {
+    data object WindowRow2Left : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaWindow.WINDOW_ROW_2_LEFT
         }
     }
 
     /**
-     * 右后车窗控制-车窗位置状态
+     * 第二排右侧车窗
      */
-    data object RearRightWindow : CarVehicleArea() {
+    data object WindowRow2Right : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaWindow.WINDOW_ROW_2_RIGHT
         }
     }
 
     /**
-     * 主驾座椅位置
+     * 第一排左侧座椅
      */
-    data object FrontLeftSeat : CarVehicleArea() {
+    data object SeatRow1Left : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaSeat.SEAT_ROW_1_LEFT
         }
     }
 
     /**
-     * 副驾座椅位置
+     * 第一排右侧座椅
      */
-    data object FrontRightSeat : CarVehicleArea() {
+    data object SeatRow1Right : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaSeat.SEAT_ROW_1_RIGHT
         }
     }
 
     /**
-     * 左后座椅位置
+     * 第二排左侧座椅
      */
-    data object RearLeftSeat : CarVehicleArea() {
+    data object SeatRow2Left : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaSeat.SEAT_ROW_2_LEFT
         }
     }
 
     /**
-     * 右后座椅位置
+     * 第二排右侧座椅
      */
-    data object RearRightSeat : CarVehicleArea() {
+    data object SeatRow2Right : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaSeat.SEAT_ROW_2_RIGHT
         }
     }
 
     /**
-     * 三排左侧座椅位置
+     * 第三排左侧座椅
      */
-    data object ThreeLeftSeat : CarVehicleArea() {
+    data object SeatRow3Left : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaSeat.SEAT_ROW_3_LEFT
         }
     }
 
     /**
-     * 三排右侧座椅位置
+     * 第三排右侧座椅
      */
-    data object ThreeRightSeat : CarVehicleArea() {
+    data object SeatRow3Right : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaSeat.SEAT_ROW_3_RIGHT
         }
     }
 
     /**
-     * 单遮阳帘控制-遮阳帘位置状态
+     * 前雨刮
      */
-    data object SingleSunshade : CarVehicleArea() {
-        override fun toCarPropertyAreaId(): Int {
-            return VehicleAreaWindow.WINDOW_ROOF_TOP_1
-        }
-    }
-
-    /**
-     * 前雨刮-前雨刮位置状态
-     */
-    data object FrontWiper : CarVehicleArea() {
+    data object WindowFrontWindshield : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaWindow.WINDOW_FRONT_WINDSHIELD
         }
     }
 
     /**
-     * 后雨刮-后雨刮位置状态
+     * 后雨刮
      */
-    data object RearWiper : CarVehicleArea() {
+    data object WindowRearWindshield : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaWindow.WINDOW_REAR_WINDSHIELD
         }
     }
 
     /**
-     * 前遮阳帘-前遮阳帘位置状态
+     * 前遮阳帘
      */
-    data object FrontSunshade : CarVehicleArea() {
+    data object WindowRoofTop1 : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaWindow.WINDOW_ROOF_TOP_1
         }
     }
 
     /**
-     * 后遮阳帘-后遮阳帘位置状态
+     * 后遮阳帘
      */
-    data object RearSunshade : CarVehicleArea() {
+    data object WindowRoofTop2 : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaWindow.WINDOW_ROOF_TOP_2
         }
     }
 
     /**
-     * 方向盘-左后视镜调节状态
+     * 左后视镜
      */
-    data object LeftAreaMirror : CarVehicleArea() {
+    data object MirrorDriverLeft : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaMirror.MIRROR_DRIVER_LEFT
         }
     }
 
     /**
-     * 方向盘-右后视镜调节状态
+     * 右后视镜
      */
-    data object RightAreaMirror : CarVehicleArea() {
+    data object MirrorDriverRight : CarVehicleArea() {
         override fun toCarPropertyAreaId(): Int {
             return VehicleAreaMirror.MIRROR_DRIVER_RIGHT
         }

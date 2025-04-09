@@ -41,7 +41,7 @@ class MainFragment : Fragment(R.layout.fragment_main) {
         lifecycleScope.launch {
             launch {
                 repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    mMainViewModel.lowBeamState.collectLatest {
+                    mMainViewModel.absState.collectLatest {
                         LogUtil.i(mObjectTag, "lowBeamState:$it")
                     }
                 }

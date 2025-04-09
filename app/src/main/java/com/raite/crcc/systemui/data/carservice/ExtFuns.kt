@@ -32,6 +32,7 @@ fun getCarPropertyManager(): CarPropertyManager? {
 /**
  * 在使用 CarPropertyValue 时，必须要判断该值是否可用，如果不可用，则值无意义
  */
+@Deprecated("")
 fun isCarPropertyValueAvailable(propertyValue: CarPropertyValue<*>?): Boolean {
     return propertyValue?.status == CarPropertyValue.STATUS_AVAILABLE
 }
