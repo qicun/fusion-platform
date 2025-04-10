@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/container"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/dp_320"
+    android:background="@color/panel_bg"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:id="@+id/screenOffBox"
+        style="@style/panel_left_box"
+        android:layout_marginStart="@dimen/dp_236"
+        android:layout_marginTop="@dimen/dp_32"
+        android:background="@drawable/panel_button_nor"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/ivScreenOff"
+            style="@style/panel_left_img"
+            android:src="@drawable/exp_screen_white"
+            app:tint="#959595" />
+
+        <TextView
+            android:id="@+id/tvScreenOff"
+            style="@style/panel_left_text"
+            android:text="@string/screen_off" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/btBox"
+        style="@style/panel_left_box"
+        android:layout_marginStart="@dimen/dp_24"
+        android:layout_marginTop="@dimen/dp_32"
+        android:background="@drawable/panel_button_nor"
+        app:layout_constraintStart_toEndOf="@id/screenOffBox"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/btIv"
+            style="@style/panel_left_img"
+            android:src="@drawable/exp_bt_white" />
+
+        <TextView
+            android:id="@+id/btTv"
+            style="@style/panel_left_text"
+            android:text="@string/bluetooth" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/wifiBox"
+        style="@style/panel_left_box"
+        android:layout_marginStart="@dimen/dp_236"
+        android:layout_marginTop="@dimen/dp_24"
+        android:background="@drawable/panel_button_nor"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/screenOffBox">
+
+        <ImageView
+            android:id="@+id/wifiIv"
+            style="@style/panel_left_img"
+            android:src="@drawable/exp_wifi_white" />
+
+        <TextView
+            android:id="@+id/wifiTv"
+            style="@style/panel_left_text"
+            android:text="@string/wifi" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/mdBox"
+        style="@style/panel_left_box"
+        android:layout_below="@id/btBox"
+        android:layout_marginStart="@dimen/dp_24"
+        android:layout_marginTop="@dimen/dp_24"
+        android:background="@drawable/panel_button_nor"
+        app:layout_constraintStart_toEndOf="@id/wifiBox"
+        app:layout_constraintTop_toBottomOf="@id/screenOffBox">
+
+        <ImageView
+            android:id="@+id/mdIv"
+            style="@style/panel_left_img"
+            android:src="@drawable/exp_md_white" />
+
+        <TextView
+            android:id="@+id/mdTv"
+            style="@style/panel_left_text"
+            android:text="@string/mobile_data" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/dp_32"
+        android:orientation="vertical"
+        app:layout_constraintStart_toEndOf="@id/btBox"
+        app:layout_constraintTop_toTopOf="@id/btBox">
+
+        <TextView
+            android:id="@+id/tvMediaVolume"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:text="@string/vol_media"
+            android:textSize="@dimen/panel_text_size"
+            tools:textColor="@color/white" />
+
+        <FrameLayout
+            android:layout_width="@dimen/panel_seekbar_width"
+            android:layout_height="@dimen/panel_seekbar_height"
+            android:layout_marginTop="@dimen/dp_12">
+
+            <com.raite.crcc.systemui.view.MySeekBar
+                android:id="@+id/mediaSb"
+                style="@style/seekbar_style"
+                android:layout_width="@dimen/panel_seekbar_width"
+                android:layout_height="@dimen/panel_seekbar_height"
+                android:background="@color/seekbar_bg" />
+
+            <ImageView
+                android:id="@+id/ivMediaVolume"
+                android:layout_width="@dimen/dp_32"
+                android:layout_height="@dimen/dp_32"
+                android:layout_gravity="center_vertical|start"
+                android:src="@drawable/exp_volume_media" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvRingVolume"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dp_25"
+            android:includeFontPadding="false"
+            android:text="@string/vol_ringtone"
+            android:textSize="@dimen/panel_text_size"
+            tools:textColor="@color/white" />
+
+        <FrameLayout
+            android:layout_width="@dimen/panel_seekbar_width"
+            android:layout_height="@dimen/panel_seekbar_height"
+            android:layout_marginTop="@dimen/dp_12">
+
+            <com.raite.crcc.systemui.view.MySeekBar
+                android:id="@+id/ringSb"
+                style="@style/seekbar_style"
+                android:layout_width="@dimen/panel_seekbar_width"
+                android:layout_height="@dimen/panel_seekbar_height"
+                android:background="@color/seekbar_bg" />
+
+            <ImageView
+                android:id="@+id/ivRingVolume"
+                android:layout_width="@dimen/dp_32"
+                android:layout_height="@dimen/dp_32"
+                android:layout_gravity="center_vertical|start"
+                android:src="@drawable/exp_volume_ring" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvCallVolume"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dp_25"
+            android:includeFontPadding="false"
+            android:text="@string/vol_call"
+            android:textSize="@dimen/panel_text_size"
+            tools:textColor="@color/white" />
+
+        <FrameLayout
+            android:layout_width="@dimen/panel_seekbar_width"
+            android:layout_height="@dimen/panel_seekbar_height"
+            android:layout_marginTop="@dimen/dp_12">
+
+            <com.raite.crcc.systemui.view.MySeekBar
+                android:id="@+id/callSb"
+                style="@style/seekbar_style"
+                android:layout_width="@dimen/panel_seekbar_width"
+                android:layout_height="@dimen/panel_seekbar_height"
+                android:background="@color/seekbar_bg" />
+
+            <ImageView
+                android:id="@+id/ivCallVolume"
+                android:layout_width="@dimen/dp_32"
+                android:layout_height="@dimen/dp_32"
+                android:layout_gravity="center_vertical|start"
+                android:src="@drawable/exp_volume_call" />
+        </FrameLayout>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/closeBtn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:clickable="true"
+        android:focusable="true"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <ImageView
+            android:layout_width="@dimen/dp_100"
+            android:layout_height="@dimen/dp_2"
+            android:layout_marginTop="@dimen/dp_11"
+            android:layout_marginBottom="@dimen/dp_11"
+            android:contentDescription="@string/desc_panel_bottom_btn"
+            android:src="@drawable/panel_bottom_btn_bg" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

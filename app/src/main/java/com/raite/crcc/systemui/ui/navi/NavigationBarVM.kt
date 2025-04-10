@@ -1,0 +1,52 @@
+package com.raite.crcc.systemui.ui.navi
+
+import androidx.lifecycle.ViewModel
+import com.raite.crcc.systemui.App
+import com.raite.crcc.systemui.ui.subscreen.SubNaviBarInfo
+import com.raite.crcc.systemui.utils.Plog
+import com.raite.crcc.systemui.utils.SingleLiveData
+
+/**
+ * @Author lsh
+ * @Date 2023/8/14 15:40
+ * @Description
+ */
+class NavigationBarVM : ViewModel() {
+
+    private val TAG = "NavigationBarVM"
+    private var mLiveData: SingleLiveData<NaviBarInfo> = SingleLiveData()
+    private var mSubLiveData: SingleLiveData<SubNaviBarInfo> = SingleLiveData()
+    private var mHvacWindowShow = false
+    private var mHvacSubWindowShow = false
+    private var mContext = App.mContext
+
+    fun getLiveData(): SingleLiveData<NaviBarInfo> = mLiveData
+    fun getSubLiveData(): SingleLiveData<SubNaviBarInfo> = mSubLiveData
+
+    fun isHvacWindowShow(): Boolean = mHvacWindowShow
+
+    fun isHvacSubWindowShow(): Boolean = mHvacSubWindowShow
+
+
+    /**
+     * 调节温度 -
+     */
+    fun turnDownTemp() {
+    }
+
+    /**
+     * 调节温度 +
+     */
+    fun turnUpTemp() {
+    }
+
+    fun getTemperature() = 22.5F
+
+    fun getTemperatureHi() = 35F
+
+    fun getTemperatureHiDisplay() = "TOP"
+
+    fun getTemperatureLow() = 16
+
+    fun getTemperatureLowDisplay() = "LOW"
+}

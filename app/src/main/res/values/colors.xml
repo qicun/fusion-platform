@@ -3,4 +3,50 @@
     <color name="main_backgroud">#FF161D2E</color>
     <color name="content_normal_white">#FFFBFBFB</color>
     <color name="content_normal_des">#FF8488AA</color>
+
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <color name="color_btn_normal">#9903070e</color>
+    <color name="color_btn_select">#B0DCFF</color>
+    <color name="color_btn_screenoff_start">#43ACFF</color>
+    <color name="color_btn_screenoff_end">#187BED</color>
+    <color name="color_status_bar_bg">#D8D8D8</color>
+    <color name="color_navigation_bar_bg">#B1D9FF</color>
+    <color name="color_btn_text_normal">#80FFFFFF</color>
+
+    <!--    keyguard-->
+    <color name="keyguard_bg">#0B1018</color>
+    <!-- 状态栏-->
+    <color name="status_bar_bg">#161D2E</color>
+    <!-- 导航栏 -->
+    <color name="nb_bg">#161D2E</color>
+    <!-- 音量条-->
+    <color name="volume_bar_bg">#D003070E</color>
+    <color name="volume_bar_tv">#ffffffff</color>
+    <!-- seekbar-->
+    <color name="seekbar_bg">#383E41</color>
+    <!-- 下拉菜单 -->
+    <color name="panel_bg">#263753</color>
+    <color name="panel_box_bg">#14FFFFFF</color>
+    <color name="panel_box_bg_checked">#B0DCFF</color>
+    <color name="panel_box_text_color_nor">#D4D8E0</color>
+    <color name="panel_box_text_color_select">#091224</color>
+    <color name="panel_seekbar_bg">#0FFFFFFF</color>
+    <color name="panel_seekbar_progress_start">#43ACFF</color>
+    <color name="panel_seekbar_progress_end">#187BED</color>
+    <!-- -->
+    <color name="sb_bt_call_text">#27C443</color>
+
+    <color name="no_skin_txt_white">#ffffff</color>
+    <color name="no_skin_txt_black">#000000</color>
+    <color name="no_skin_qs_bottom_line_bg">#FF768192</color>
+
+    <color name="color_0b1018">#ff0b1018</color>
+    <color name="color_ff187bed">#ff187bed</color>
+    <color name="color_565A64">#565A64</color>
+    <color name="color_667288">#667288</color>
+    <color name="color_4E5E72">#4E5E72</color>
+    <color name="color_187BED">#187BED</color>
+    <color name="color_43ACFF">#43ACFF</color>
 </resources>

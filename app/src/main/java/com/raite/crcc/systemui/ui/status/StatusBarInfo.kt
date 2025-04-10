@@ -1,0 +1,21 @@
+package com.raite.crcc.systemui.ui.status
+
+import com.raite.crcc.systemui.config.UpdateType.UPDATE_TYPE_NONE
+
+/**
+ * @Author lsh
+ * @Date 2023/6/30 14:00
+ * @Description
+ * mUpdateType 更新类型
+ * resId 跟新的资源ID
+ */
+data class StatusBarInfo(
+    var updateType: Int = UPDATE_TYPE_NONE,
+    var resId: Int = 0,
+    var time: String = "00:00",
+    var value1: Boolean = false,
+    var value2: Int = 0,
+    var value3: Int = 0,
+    var value4: Int = 0,
+    var value5: String = ""
+)

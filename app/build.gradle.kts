@@ -13,18 +13,35 @@ android {
         versionCode = rootProject.ext["autoVersionCode"] as Int
         versionName = rootProject.ext["autoVersionName"] as String
         ndk {
+            //noinspection ChromeOsAbiSupport
             abiFilters += listOf("arm64-v8a")
         }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("default_platform") {
+            // 默认平台系统签名
+            storeFile = file("../keystore/default_platform.jks")
+            storePassword = "android"
+            keyAlias = "androidplatform"
+            keyPassword = "android"
+        }
+        create("platform") {
+            storeFile = file("../keystore/platform.keystore")
+            storePassword = "android"
+            keyAlias = "android"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         debug {
-            signingConfig = null
+            signingConfig = signingConfigs["platform"]
         }
         release {
-            signingConfig = null
+            signingConfig = signingConfigs["platform"]
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
@@ -35,18 +52,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
     kotlinOptions {
         jvmTarget = "11"
     }
-    signingConfigs {
-        create("default_platform") {
-            // 默认平台系统签名
-            storeFile = file("../keystore/default_platform.jks")
-            storePassword = "android"
-            keyAlias = "androidplatform"
-            keyPassword = "android"
-        }
-    }
+
     buildFeatures {
         viewBinding = true
         dataBinding = true
@@ -56,6 +66,7 @@ android {
 
 dependencies {
     compileOnly(files("libs/android.car.jar"))
+    compileOnly(files("libs/framework-all.jar"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
@@ -68,4 +79,11 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+
+    implementation("io.github.cymchad:BaseRecyclerViewAdapterHelper:4.0.0-beta14")
+    implementation("org.greenrobot:eventbus:3.3.1")
+
+    testImplementation("org.mockito:mockito-core:5.4.0")
+    testImplementation("org.mockito:mockito-android:5.4.0")
+    androidTestImplementation("androidx.test:runner:1.6.0-alpha06")
 }
