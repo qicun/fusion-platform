@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         applicationId = "com.raite.crcc.systemui"
-        minSdk = 31
+        minSdk = 30
         versionCode = rootProject.ext["autoVersionCode"] as Int
         versionName = rootProject.ext["autoVersionName"] as String
         ndk {
@@ -67,6 +67,7 @@ android {
 dependencies {
     compileOnly(files("libs/android.car.jar"))
     compileOnly(files("libs/framework.jar"))
+    compileOnly(files("libs/android.hardware.automotive.vehicle-V2.0-java.jar"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
