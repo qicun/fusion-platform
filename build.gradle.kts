@@ -1,5 +1,8 @@
 import java.io.ByteArrayOutputStream
 import java.io.FileInputStream
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Properties
@@ -132,4 +135,40 @@ rootProject.ext["gxatekUsername"] = gxatekUsername
 configurations.all {
     resolutionStrategy.cacheDynamicVersionsFor(10, TimeUnit.MINUTES)
     resolutionStrategy.cacheChangingModulesFor(10, TimeUnit.MINUTES)
+}
+
+afterEvaluate {
+    // 提供 ci 集成相关的任务
+    // raiteCiDebug 在项目根目录下生成 ${rootProject.name}-debug.apk
+    // raiteCiRelease 在项目根目录下生成 ${rootProject.name}-release.apk
+    // raiteCi 依次调用 raiteCiDebug, raiteCiRelease
+    tasks.create(name = "raiteCiDebug") {
+        dependsOn(":app:assembleDebug")
+        doLast {
+            // copy fromFile to outFile
+            val fromFile = "app/build/outputs/apk/debug/app-debug.apk"
+            val outFile = "${rootProject.name}-debug.apk"
+            Files.copy(
+                Path.of(project.rootDir.absolutePath, fromFile),
+                Path.of(project.rootDir.absolutePath, outFile),
+                StandardCopyOption.REPLACE_EXISTING,
+            )
+        }
+    }
+    tasks.create(name = "raiteCiRelease") {
+        dependsOn(":app:assembleRelease")
+        doLast {
+            // copy fromFile to outFile
+            val fromFile = "app/build/outputs/apk/release/app-release.apk"
+            val outFile = "${rootProject.name}-release.apk"
+            Files.copy(
+                Path.of(project.rootDir.absolutePath, fromFile),
+                Path.of(project.rootDir.absolutePath, outFile),
+                StandardCopyOption.REPLACE_EXISTING
+            )
+        }
+    }
+    tasks.create(name = "raiteCi") {
+        dependsOn("raiteCiDebug", "raiteCiRelease")
+    }
 }
