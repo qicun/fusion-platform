@@ -13,7 +13,6 @@ android {
         versionCode = rootProject.ext["autoVersionCode"] as Int
         versionName = rootProject.ext["autoVersionName"] as String
         ndk {
-            //noinspection ChromeOsAbiSupport
             abiFilters += listOf("arm64-v8a")
         }
 
@@ -21,27 +20,21 @@ android {
     }
 
     signingConfigs {
-        create("default_platform") {
-            // 默认平台系统签名
-            storeFile = file("../keystore/default_platform.jks")
+        create("syncore_desay_platform") {
+            // 星河德赛平台系统签名
+            storeFile = file("../keystore/syncore_desay_platform.jks")
             storePassword = "android"
             keyAlias = "androidplatform"
-            keyPassword = "android"
-        }
-        create("platform") {
-            storeFile = file("../keystore/platform.keystore")
-            storePassword = "android"
-            keyAlias = "android"
             keyPassword = "android"
         }
     }
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs["platform"]
+            signingConfig = signingConfigs["syncore_desay_platform"]
         }
         release {
-            signingConfig = signingConfigs["platform"]
+            signingConfig = signingConfigs["syncore_desay_platform"]
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
@@ -66,7 +59,7 @@ android {
 
 dependencies {
     compileOnly(files("libs/android.car.jar"))
-    compileOnly(files("libs/framework-all.jar"))
+    compileOnly(files("libs/framework.jar"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
