@@ -27,14 +27,21 @@ android {
             keyAlias = "androidplatform"
             keyPassword = "android"
         }
+        create("rail_platform") {
+            // 唐车平台系统签名
+            storeFile = file("../keystore/rail_platform.keystore")
+            storePassword = "android"
+            keyAlias = "android"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs["syncore_desay_platform"]
+            signingConfig = signingConfigs["rail_platform"]
         }
         release {
-            signingConfig = signingConfigs["syncore_desay_platform"]
+            signingConfig = signingConfigs["rail_platform"]
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
