@@ -22,6 +22,9 @@ dependencyResolutionManagement {
         maven("https://maven.aliyun.com/repository/public")
         maven("https://maven.aliyun.com/repository/central")
         maven("https://maven.aliyun.com/repository/apache-snapshots")
+        maven("http://192.168.146.146:8081/repository/maven-snapshots/") {
+            isAllowInsecureProtocol = true
+        }
         google()
         mavenCentral()
     }

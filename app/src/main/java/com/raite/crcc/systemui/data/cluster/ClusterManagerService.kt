@@ -7,7 +7,7 @@
 
 package com.raite.crcc.systemui.data.cluster
 
-import com.raite.crcc.common.Constants
+import com.raite.crcc.common.Config
 import com.raite.crcc.common.data.carprop.CarProp
 import com.raite.crcc.common.data.carprop.CarVehicleArea
 import com.raite.crcc.common.data.carprop.CarVehiclePropertyType
@@ -18,7 +18,7 @@ import com.raite.crcc.common.util.LogUtil
 object ClusterManagerService {
 
     private val mDebug
-        get() = Constants.DEBUG_DATA
+        get() = Config.debugData
 
     private const val TAG = "ClusterManagerService"
 

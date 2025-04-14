@@ -77,6 +77,7 @@ dependencies {
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.appcontext)
     implementation(libs.flexbox)
+    implementation(libs.crcc.common)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

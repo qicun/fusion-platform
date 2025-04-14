@@ -1,6 +1,7 @@
 [versions]
 agp = "8.7.3"
 appcontext = "2.2.4"
+crccCommon = "1.0.0-SNAPSHOT"
 flexbox = "3.0.0"
 kotlin = "1.9.24"
 coreKtx = "1.15.0"
@@ -17,6 +18,7 @@ fragmentKtx = "1.8.6"
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 appcontext = { module = "io.github.idonans.appcontext:appcontext", version.ref = "appcontext" }
+crcc-common = { module = "com.raite.crcc.common:common", version.ref = "crccCommon" }
 flexbox = { module = "com.google.android.flexbox:flexbox", version.ref = "flexbox" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
