@@ -8,111 +8,52 @@
     android:background="@color/status_bar_bg"
     android:clickable="true"
     android:focusable="true"
-    android:gravity="center_vertical|end"
-    android:paddingStart="@dimen/sb_padding_start"
-    android:paddingEnd="@dimen/sb_padding_end">
+    android:gravity="center_vertical|end">
+
+    <ImageView
+        android:id="@+id/ivAvatar"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:src="@drawable/icon_user"
+        android:layout_marginStart="48dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <TextView
+        android:id="@+id/tvAvatar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="@string/str_status_bar_use_num_des"
+        android:textColor="@color/white"
+        android:textSize="@dimen/status_bar_text_size"
+        android:layout_marginStart="10dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/ivAvatar"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/tvTime"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="00:00"
         android:textColor="@color/white"
-        android:textSize="@dimen/time_text_size"
+        android:textSize="@dimen/status_bar_text_size"
+        android:layout_marginStart="40dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toEndOf="@id/tvAvatar"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <LinearLayout
-        android:id="@+id/callContainer"
+    <TextView
+        android:id="@+id/tvTemp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/dp_16"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@id/tvTime"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <TextView
-            android:layout_width="@dimen/dp_28"
-            android:layout_height="@dimen/dp_28"
-            android:background="@drawable/sb_phone" />
-
-        <TextView
-            android:id="@+id/tvCall"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/dp_28"
-            android:gravity="center_vertical"
-            android:textColor="@color/sb_bt_call_text"
-            android:textSize="@dimen/sb_call_text_size" />
-    </LinearLayout>
-
-    <ImageButton
-        android:id="@+id/linkBtn"
-        style="@style/sb_btn"
-        android:background="@drawable/sb_link"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/vlBtn"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <ImageButton
-        android:id="@+id/vlBtn"
-        style="@style/sb_btn"
-        android:background="@android:color/transparent"
-        android:scaleType="fitXY"
-        android:src="@drawable/sb_volume_middle"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/usbBtn"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <ImageButton
-        android:id="@+id/usbBtn"
-        style="@style/sb_btn"
-        android:background="@drawable/sb_usb"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/hsBtn"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <ImageButton
-        android:id="@+id/hsBtn"
-        style="@style/sb_btn"
-        android:background="@drawable/sb_hotspot"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/wifiBtn"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <ImageButton
-        android:id="@+id/wifiBtn"
-        style="@style/sb_btn"
-        android:background="@drawable/sb_wifi4"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/msBtn"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <ImageButton
-        android:id="@+id/msBtn"
-        style="@style/sb_btn"
-        android:background="@drawable/sb_hd5"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/btBtn"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <ImageButton
-        android:id="@+id/btBtn"
-        style="@style/sb_btn"
-        android:background="@drawable/sb_bt"
-        android:scaleType="fitXY"
+        android:gravity="center"
+        android:text="@string/str_status_bar_temp_des"
+        android:textColor="@color/white"
+        android:textSize="@dimen/status_bar_text_size"
+        android:layout_marginEnd="48dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

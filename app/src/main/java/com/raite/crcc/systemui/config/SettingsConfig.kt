@@ -27,8 +27,8 @@ object SettingsConfig {
     const val SETTINGS_FRAGMENT_FLAG = "intentWhich"
 
     // package name
-    const val SETTINGS_PACKAGE_NAME = "com.raite.settings"
+    const val SETTINGS_PACKAGE_NAME = "com.raite.crcc.cluster"
 
     // class name
-    const val SETTINGS_CLASS_NAME = "com.raite.settings.view.SettingActivity"
+    const val SETTINGS_CLASS_NAME = "com.raite.crcc.cluster.ui.MainActivity"
 }

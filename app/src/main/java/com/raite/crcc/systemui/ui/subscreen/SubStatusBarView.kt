@@ -25,9 +25,7 @@ import com.raite.crcc.systemui.ui.status.StatusBarVM
 import com.raite.crcc.systemui.utils.Dates
 import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.UiUtil.setRaiteBackgroundColor
-import com.raite.crcc.systemui.utils.UiUtil.setRaiteDrawable
 import com.raite.crcc.systemui.utils.UiUtil.setRaiteTextColor
-import com.raite.crcc.systemui.utils.loge
 
 /**
  * @Author zl
@@ -46,10 +44,6 @@ class SubStatusBarView(
     private val TAG = "SubStatusBarView"
     private var volumeRes = R.drawable.sb_volume_middle
 
-    private val ids = intArrayOf(
-        R.id.callContainer
-    )
-
     /**
      * 回调状态
      */
@@ -58,32 +52,6 @@ class SubStatusBarView(
             Plog.i(TAG, "updateType = $updateType,resid = $resId,v1 = $v1；max = $v2；current = $v3")
             when (updateType) {
                 UpdateType.UPDATE_TYPE_TIME -> updateTimeUi(time)
-                UpdateType.UPDATE_TYPE_VOLUME_MEDIA -> {
-                    Plog.i(TAG, "UPDATE_TYPE_VOLUME_MEDIA")
-                    if (v1) {
-                        mBind.vlBtn.setImageResource(R.drawable.sb_volume_mute)
-                    } else {
-                        volumeRes = resId
-                        mBind.vlBtn.setImageResource(resId)
-                        loge("副屏--图标 = $volumeRes；max = $v2；current = $v3")
-                    }
-                }
-
-                UpdateType.UPDATE_TYPE_VOLUME_RING -> {}
-                UpdateType.UPDATE_TYPE_VOLUME_CALL -> {}
-                UpdateType.UPDATE_TYPE_BT_CONNECT -> {
-                    mBind.btBtn.setBackgroundResource(resId)
-                }
-
-                UpdateType.UPDATE_TYPE_BT_SB -> {
-                    mBind.btBtn.visibility = if (v1) View.VISIBLE else View.GONE
-                    mBind.btBtn.setBackgroundResource(resId)
-                }
-
-                UpdateType.UPDATE_TYPE_BT_CALL -> {
-                    mBind.callContainer.visibility = if (v1) View.VISIBLE else View.GONE
-                    mBind.tvCall.setText(resId)
-                }
             }
         }
 
@@ -94,7 +62,6 @@ class SubStatusBarView(
         commandQueue?.registerCallback(this)
         mBind = SubStatusbarLayoutBinding.inflate(LayoutInflater.from(mDisplayContext))
         mRootView = mBind.root
-        initView()
         mViewModel.getLiveData().observeForever(observer)
         mViewModel.getSingleLiveData().observes(observer)
         mViewModel.getCurrStatus()
@@ -108,22 +75,12 @@ class SubStatusBarView(
         mBind.statusView.setRaiteBackgroundColor(mDisplayContext, R.color.status_bar_bg)
         // change status bar icon
         mBind.tvTime.setRaiteTextColor(mDisplayContext, R.color.white)
-        mBind.vlBtn.setImageResource(volumeRes)
-        mBind.btBtn.setRaiteDrawable(mDisplayContext, R.drawable.sb_bt)
 
         mViewModel.changeTime()
     }
 
-    private fun initView() {
-        for (id in ids) {
-            mRootView.findViewById<View>(id).setOnClickListener(this)
-        }
-    }
 
     override fun onClick(v: View) {
-        if (v.id == R.id.callContainer) {
-            mViewModel.openBtCallApp()
-        }
     }
 
     private fun updateTimeUi(time: String) {

@@ -6,6 +6,7 @@
 
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="white_transparent">#80FFFFFF</color>
 
     <color name="color_btn_normal">#9903070e</color>
     <color name="color_btn_select">#B0DCFF</color>

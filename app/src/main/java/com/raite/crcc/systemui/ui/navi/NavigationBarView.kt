@@ -30,7 +30,6 @@ import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.getString
 import com.raite.crcc.systemui.utils.setGreyView
 import com.raite.crcc.systemui.utils.setRaiteOnLongClickListener
-import com.raite.crcc.systemui.ui.navi.NavigationBarVM
 
 /**
  * @Author lsh
@@ -59,6 +58,13 @@ class NavigationBarView(
         R.id.tempDownBtn,
         R.id.tempUpBtn,
         R.id.airBtn,
+        R.id.warnBtn,
+        R.id.quesBtn,
+    )
+
+    private val tabIds = intArrayOf(
+        R.id.homeBtn,
+        R.id.setBtn,
         R.id.warnBtn,
         R.id.quesBtn,
     )
@@ -139,9 +145,10 @@ class NavigationBarView(
 
     override fun onClick(v: View) {
         QuickSetPanelManager.getInstance().fastClosePanel()
+        updateSelectItemState(v.id)
         when (v.id) {
             R.id.homeBtn -> goHome()
-            R.id.setBtn -> {}
+            R.id.setBtn -> goSetting()
             R.id.mcDownBtn -> {}
             R.id.mcUpBtn -> {}
             R.id.tempDownBtn -> turnDownTemp()
@@ -150,6 +157,14 @@ class NavigationBarView(
             R.id.warnBtn -> {}
             R.id.quesBtn -> {
                 showOrHideAllMenu()
+            }
+        }
+    }
+
+    private fun updateSelectItemState(selId: Int){
+        if (tabIds.contains(selId)) {
+            for (id in tabIds) {
+                mRootView.findViewById<View>(id).isSelected = selId == id
             }
         }
     }
@@ -166,6 +181,11 @@ class NavigationBarView(
         Plog.i(TAG, "onclick goHome")
         mAllMenuManager?.dismissPopupWindow()
         KeyEventUtil.backHome(mDisplayId)
+    }
+
+    private fun goSetting() {
+        Plog.i(TAG, "onclick goSetting")
+        mViewModel.openSettingApp()
     }
 
     private fun showOrHideAllMenu() {

@@ -58,12 +58,21 @@ class SubNavigationBarView(
     }
 
     override fun onClick(v: View) {
+        updateSelectItemState(v.id)
         when (v.id) {
             R.id.cameraaBtn -> {}
             R.id.camerarBtn -> {}
             R.id.a360Btn -> {}
             R.id.boxBtn -> {}
             R.id.devBtn -> {}
+        }
+    }
+
+    private fun updateSelectItemState(selId: Int){
+        if (ids.contains(selId)) {
+            for (id in ids) {
+                mRootView.findViewById<View>(id).isSelected = selId == id
+            }
         }
     }
 }

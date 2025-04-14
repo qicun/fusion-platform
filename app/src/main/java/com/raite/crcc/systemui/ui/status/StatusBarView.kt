@@ -26,11 +26,8 @@ import com.raite.crcc.systemui.ui.volume.VolumeBarManager
 import com.raite.crcc.systemui.utils.Dates
 import com.raite.crcc.systemui.utils.DisplayWindowManager
 import com.raite.crcc.systemui.utils.Plog
-import com.raite.crcc.systemui.utils.UiUtil
 import com.raite.crcc.systemui.utils.UiUtil.setRaiteBackgroundColor
-import com.raite.crcc.systemui.utils.UiUtil.setRaiteDrawable
 import com.raite.crcc.systemui.utils.UiUtil.setRaiteTextColor
-import com.raite.crcc.systemui.utils.gone
 import com.raite.crcc.systemui.utils.loge
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -53,10 +50,6 @@ class StatusBarView(
     private var mRootView: View
     private lateinit var mBind: StatusbarLayoutBinding
     private val TAG = "StatusBarView"
-    private var volumeRes = R.drawable.sb_volume_middle
-    private val ids = intArrayOf(
-        R.id.callContainer
-    )
 
     /**
      * 回调状态
@@ -65,53 +58,7 @@ class StatusBarView(
         Observer { (updateType, resId, time, v1, v2, v3, v4): StatusBarInfo ->
             Plog.i(TAG, "updateType = $updateType,resid = $resId,v1 = $v1；max = $v2；current = $v3")
             when (updateType) {
-                UpdateType.UPDATE_TYPE_LINK -> {}
                 UpdateType.UPDATE_TYPE_TIME -> updateTimeUi(time)
-                UpdateType.UPDATE_TYPE_VOLUME_MEDIA -> {
-                    Plog.i(TAG, "UPDATE_TYPE_VOLUME_MEDIA")
-                    if (v1) {
-                        mBind.vlBtn.setImageResource(R.drawable.sb_volume_mute)
-                    } else {
-                        volumeRes = resId
-                        mBind.vlBtn.setImageResource(resId)
-                        loge("主屏--图标 = $volumeRes；max = $v2；current = $v3")
-                    }
-                }
-
-                UpdateType.UPDATE_TYPE_VOLUME_RING -> {}
-                UpdateType.UPDATE_TYPE_VOLUME_CALL -> {}
-                UpdateType.UPDATE_TYPE_USB -> {
-                    Plog.i(TAG, "UPDATE_TYPE_USB")
-                    mBind.usbBtn.visibility = if (v1) View.VISIBLE else View.GONE
-                    mBind.usbBtn.setBackgroundResource(resId)
-                }
-
-                UpdateType.UPDATE_TYPE_HOTSPOT -> {
-                    Plog.i(TAG, "UPDATE_TYPE_HOTSPOT")
-                    mBind.hsBtn.visibility = if (v1) View.VISIBLE else View.GONE
-                    mBind.hsBtn.setBackgroundResource(resId)
-                }
-
-                UpdateType.UPDATE_TYPE_WIFI -> {
-                    Plog.i(TAG, "UPDATE_TYPE_WIFI")
-                    mBind.wifiBtn.visibility = if (v1) View.VISIBLE else View.GONE
-                    mBind.wifiBtn.setBackgroundResource(v4)
-                }
-
-                UpdateType.UPDATE_TYPE_MS -> {}
-                UpdateType.UPDATE_TYPE_BT_CONNECT -> {
-                    mBind.btBtn.setBackgroundResource(resId)
-                }
-
-                UpdateType.UPDATE_TYPE_BT_SB -> {
-                    mBind.btBtn.visibility = if (v1) View.VISIBLE else View.GONE
-                    mBind.btBtn.setBackgroundResource(resId)
-                }
-
-                UpdateType.UPDATE_TYPE_BT_CALL -> {
-                    mBind.callContainer.visibility = if (v1) View.VISIBLE else View.GONE
-                    mBind.tvCall.setText(resId)
-                }
             }
         }
 
@@ -142,13 +89,6 @@ class StatusBarView(
         mBind.statusView.setRaiteBackgroundColor(mDisplayContext, R.color.status_bar_bg)
         // change status bar icon
         mBind.tvTime.setRaiteTextColor(mDisplayContext, R.color.white)
-        mBind.vlBtn.setImageResource(volumeRes)
-        mBind.usbBtn.setRaiteDrawable(mDisplayContext, R.drawable.sb_usb)
-        mBind.hsBtn.setRaiteDrawable(mDisplayContext, R.drawable.sb_hotspot)
-        mBind.btBtn.setRaiteDrawable(mDisplayContext, R.drawable.sb_bt)
-        mBind.wifiBtn.setRaiteDrawable(mDisplayContext, R.drawable.sb_wifi_no)
-
-        mBind.linkBtn.gone()
         loge("carLinkView: gone")
 
         mViewModel.changeTime()
@@ -156,9 +96,6 @@ class StatusBarView(
 
     @SuppressLint("ClickableViewAccessibility")
     private fun initView() {
-        for (id in ids) {
-            mRootView.findViewById<View>(id).setOnClickListener(this)
-        }
         // todo 下拉面板
         // QuickSetPanelManager.getInstance().addOccupyPanel(mDisplayWindowManager)
         mViewModel.showVolumeBar {
@@ -173,9 +110,6 @@ class StatusBarView(
     }
 
     override fun onClick(v: View) {
-        if (v.id == R.id.callContainer) {
-            mViewModel.openBtCallApp()
-        }
     }
 
     private fun updateTimeUi(time: String) {

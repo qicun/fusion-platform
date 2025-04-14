@@ -10,7 +10,7 @@
         android:id="@+id/cameraaBtn"
         style="@style/nb_btn"
         android:layout_marginStart="@dimen/ps_nv_margin"
-        android:background="@drawable/nv_camera_a"
+        android:background="@drawable/selector_nv_camera"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -18,7 +18,7 @@
     <ImageButton
         android:id="@+id/a360Btn"
         style="@style/nb_btn"
-        android:background="@drawable/nv_360"
+        android:background="@drawable/selector_nv_360"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/camerarBtn"
         app:layout_constraintStart_toEndOf="@id/cameraaBtn"
@@ -27,7 +27,7 @@
     <ImageButton
         android:id="@+id/camerarBtn"
         style="@style/nb_btn"
-        android:background="@drawable/nv_camera_r"
+        android:background="@drawable/selector_nv_video"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/boxBtn"
         app:layout_constraintStart_toEndOf="@id/a360Btn"
@@ -36,7 +36,7 @@
     <ImageButton
         android:id="@+id/boxBtn"
         style="@style/nb_btn"
-        android:background="@drawable/nv_xunji"
+        android:background="@drawable/selector_nv_disk"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/devBtn"
         app:layout_constraintStart_toEndOf="@id/camerarBtn"
@@ -46,7 +46,7 @@
         android:id="@+id/devBtn"
         style="@style/nb_btn"
         android:layout_marginEnd="@dimen/ps_nv_margin"
-        android:background="@drawable/nv_dev"
+        android:background="@drawable/selector_nv_log"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
