@@ -7,11 +7,12 @@
 
 package com.raite.crcc.systemui.ui.navi
 
+import android.content.ComponentName
+import android.content.Intent
+import android.view.Display
 import androidx.lifecycle.ViewModel
 import com.raite.crcc.systemui.App
 import com.raite.crcc.systemui.config.SettingsConfig
-import com.raite.crcc.systemui.config.SettingsConfig.SETTINGS_FRAGMENT_FLAG
-import com.raite.crcc.systemui.config.SettingsConfig.SETTINGS_FRAGMENT_WIFI
 import com.raite.crcc.systemui.ui.subscreen.SubNaviBarInfo
 import com.raite.crcc.systemui.utils.SingleLiveData
 import com.raite.crcc.systemui.utils.Tools
@@ -60,13 +61,22 @@ class NavigationBarVM : ViewModel() {
 
     fun getTemperatureLowDisplay() = "LOW"
 
-    fun openSettingApp(){
-        Tools.openApp(
-            context = mContext,
-            packageName = SettingsConfig.SETTINGS_PACKAGE_NAME,
-            className = SettingsConfig.SETTINGS_CLASS_NAME,
-            key = SETTINGS_FRAGMENT_FLAG,
-            value = SETTINGS_FRAGMENT_WIFI
+    fun openSettingApp() {
+        val intent = Intent(SettingsConfig.ACTION_SYSTEM_FRAGMENT_OPEN)
+        intent.component = ComponentName(
+            SettingsConfig.SETTINGS_PACKAGE_NAME, SettingsConfig.SETTINGS_CLASS_NAME,
         )
+        Tools.openApp(context = mContext, intent, Display.DEFAULT_DISPLAY)
+    }
+
+    /**
+     * 打开系统帮助页面
+     */
+    fun openSettingHelp() {
+        val intent = Intent(SettingsConfig.ACTION_HELP_FRAGMENT_OPEN)
+        intent.component = ComponentName(
+            SettingsConfig.SETTINGS_PACKAGE_NAME, SettingsConfig.SETTINGS_HELP_ACTIVITY_CLASS_NAME,
+        )
+        Tools.openApp(context = mContext, intent, Display.DEFAULT_DISPLAY)
     }
 }

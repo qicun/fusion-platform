@@ -91,6 +91,17 @@ object Tools {
         return true
     }
 
+    fun openApp(
+        context: Context,
+        intent: Intent,
+        displayId: Int = context.display.displayId,
+    ) {
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        val options = ActivityOptions.makeBasic()
+        options.launchDisplayId = displayId
+        context.startActivity(intent, options.toBundle())
+    }
+
     private fun getScreenW(context: Context): Int {
         val wm = ServiceConfig.getWindowManagerByUiContext(context)
         return wm.currentWindowMetrics.bounds.right

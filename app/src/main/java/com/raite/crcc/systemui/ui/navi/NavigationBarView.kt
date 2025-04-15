@@ -156,7 +156,7 @@ class NavigationBarView(
             R.id.airBtn -> {}
             R.id.warnBtn -> {}
             R.id.quesBtn -> {
-                showOrHideAllMenu()
+                goSettingHelp()
             }
         }
     }
@@ -186,6 +186,11 @@ class NavigationBarView(
     private fun goSetting() {
         Plog.i(TAG, "onclick goSetting")
         mViewModel.openSettingApp()
+    }
+
+    private fun goSettingHelp() {
+        Plog.i(TAG, "onclick goSettingHelp")
+        mViewModel.openSettingHelp()
     }
 
     private fun showOrHideAllMenu() {
