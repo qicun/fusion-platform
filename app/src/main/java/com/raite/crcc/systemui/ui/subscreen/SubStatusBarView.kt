@@ -26,6 +26,7 @@ import com.raite.crcc.systemui.utils.Dates
 import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.UiUtil.setRaiteBackgroundColor
 import com.raite.crcc.systemui.utils.UiUtil.setRaiteTextColor
+import com.raite.crcc.systemui.utils.getString
 
 /**
  * @Author zl
@@ -42,7 +43,6 @@ class SubStatusBarView(
     private var mRootView: View
     private lateinit var mBind: SubStatusbarLayoutBinding
     private val TAG = "SubStatusBarView"
-    private var volumeRes = R.drawable.sb_volume_middle
 
     /**
      * 回调状态
@@ -51,6 +51,7 @@ class SubStatusBarView(
         Observer { (updateType, resId, time, v1, v2, v3, v4): StatusBarInfo ->
             Plog.i(TAG, "updateType = $updateType,resid = $resId,v1 = $v1；max = $v2；current = $v3")
             when (updateType) {
+                UpdateType.UPDATE_TYPE_USE_LOGIN -> updateUseInfo(v1)
                 UpdateType.UPDATE_TYPE_TIME -> updateTimeUi(time)
             }
         }
@@ -64,7 +65,6 @@ class SubStatusBarView(
         mRootView = mBind.root
         mViewModel.getLiveData().observeForever(observer)
         mViewModel.getSingleLiveData().observes(observer)
-        mViewModel.getCurrStatus()
         mBind.tvTime.text = Dates().getTimeFormat()
         changeStatusBarSkin()
     }
@@ -72,7 +72,7 @@ class SubStatusBarView(
     private fun changeStatusBarSkin() {
         Plog.i(TAG, "副屏=====修改状态栏皮肤=====生效=====")
         // change status bar background
-        mBind.statusView.setRaiteBackgroundColor(mDisplayContext, R.color.status_bar_bg)
+        mBind.statusView.setRaiteBackgroundColor(mDisplayContext, R.color.sub_status_bar_bg)
         // change status bar icon
         mBind.tvTime.setRaiteTextColor(mDisplayContext, R.color.white)
 
@@ -81,6 +81,11 @@ class SubStatusBarView(
 
 
     override fun onClick(v: View) {
+    }
+
+    private fun updateUseInfo(isLogin: Boolean) {
+        mBind.tvUserName.text = if (isLogin) getString(R.string.str_status_bar_use_num_des)
+        else getString(R.string.str_status_bar_use_no_login)
     }
 
     private fun updateTimeUi(time: String) {

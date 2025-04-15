@@ -22,9 +22,8 @@ import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
 import com.raite.crcc.systemui.common.IConfigChangedListener
+import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.databinding.NavigationbarLayoutBinding
-import com.raite.crcc.systemui.ui.allmenu.AllMenuManager
-import com.raite.crcc.systemui.ui.panel.QuickSetPanelManager
 import com.raite.crcc.systemui.utils.KeyEventUtil
 import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.getString
@@ -47,8 +46,6 @@ class NavigationBarView(
     private var mBind: NavigationbarLayoutBinding
     private val mViewModel by lazy { ViewModelProvider(this)[NavigationBarVM::class.java] }
     private val mHandler = Handler(Looper.getMainLooper())
-    private var mAllMenuManager: AllMenuManager? = null
-    private var mAllMenuShow = false
 
     private val ids = intArrayOf(
         R.id.homeBtn,
@@ -65,6 +62,7 @@ class NavigationBarView(
     private val tabIds = intArrayOf(
         R.id.homeBtn,
         R.id.setBtn,
+        R.id.airBtn,
         R.id.warnBtn,
         R.id.quesBtn,
     )
@@ -72,7 +70,11 @@ class NavigationBarView(
     fun getRootView(): View = mRootView
 
     private var observer = Observer { (type, resId, value, boolValue): NaviBarInfo ->
-
+        Plog.i(TAG, "type = $type,resId = $resId,value = $value；boolValue = $boolValue")
+        when (type) {
+            UpdateType.UPDATE_TYPE_TEMPERATURE -> updateTemp()
+            UpdateType.UPDATE_TYPE_CARRIAGE -> resId?.let { updateCarriage(it) }
+        }
     }
 
     init {
@@ -81,12 +83,6 @@ class NavigationBarView(
         mRootView = mBind.root
         mViewModel.getLiveData().observeForever(observer)
         initView()
-        mAllMenuManager = AllMenuManager(mDisplayContext, mRootView)
-        mAllMenuManager?.setDismissListener(object : AllMenuManager.PopWindowDismissListener {
-            override fun onDismiss() {
-                //todo all-menu dismiss
-            }
-        })
     }
 
     private fun initView() {
@@ -94,6 +90,10 @@ class NavigationBarView(
             mRootView.findViewById<View>(id).setOnClickListener(this)
         }
         initAcTempLongClick()
+    }
+
+    private fun updateCarriage(resId: Int) {
+        mBind.mcTv.text = getString(resId)
     }
 
     private fun updateTemp() {
@@ -144,13 +144,12 @@ class NavigationBarView(
     }
 
     override fun onClick(v: View) {
-        QuickSetPanelManager.getInstance().fastClosePanel()
         updateSelectItemState(v.id)
         when (v.id) {
             R.id.homeBtn -> goHome()
             R.id.setBtn -> goSetting()
-            R.id.mcDownBtn -> {}
-            R.id.mcUpBtn -> {}
+            R.id.mcDownBtn -> turnDownMc()
+            R.id.mcUpBtn -> turnUpMc()
             R.id.tempDownBtn -> turnDownTemp()
             R.id.tempUpBtn -> turnUpTemp()
             R.id.airBtn -> {}
@@ -169,6 +168,14 @@ class NavigationBarView(
         }
     }
 
+    private fun turnUpMc() {
+        mViewModel.turnUpMC()
+    }
+
+    private fun turnDownMc() {
+        mViewModel.turnDownMC()
+    }
+
     private fun turnUpTemp() {
         mViewModel.turnUpTemp()
     }
@@ -179,7 +186,6 @@ class NavigationBarView(
 
     private fun goHome() {
         Plog.i(TAG, "onclick goHome")
-        mAllMenuManager?.dismissPopupWindow()
         KeyEventUtil.backHome(mDisplayId)
     }
 
@@ -195,15 +201,8 @@ class NavigationBarView(
 
     private fun showOrHideAllMenu() {
         Plog.i(TAG, "onclick showAllMenu")
-        mAllMenuShow = !mAllMenuShow
-        if (mAllMenuShow) {
-            mAllMenuManager?.showPopUpWindow(false)
-        } else {
-            mAllMenuManager?.dismissPopupWindow()
-        }
     }
 
     override fun onConfigurationChanged(configuration: Configuration) {
-        mAllMenuManager?.onConfigurationChanged()
     }
 }

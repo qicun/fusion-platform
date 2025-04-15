@@ -13,6 +13,9 @@ import android.view.Display
 import androidx.lifecycle.ViewModel
 import com.raite.crcc.systemui.App
 import com.raite.crcc.systemui.config.SettingsConfig
+import com.raite.crcc.systemui.config.UpdateType
+import com.raite.crcc.systemui.data.system.SystemManagerService
+import com.raite.crcc.systemui.data.type.CarriageState
 import com.raite.crcc.systemui.ui.subscreen.SubNaviBarInfo
 import com.raite.crcc.systemui.utils.SingleLiveData
 import com.raite.crcc.systemui.utils.Tools
@@ -38,20 +41,87 @@ class NavigationBarVM : ViewModel() {
 
     fun isHvacSubWindowShow(): Boolean = mHvacSubWindowShow
 
+    //温度
+    private var mTemperature = 28.0f
+    private var mTemperatureOffset = 0.5f
+
+    //选中的车厢
+    private var mCarriageIndex = 1
+    private var mCarriageSelect : CarriageState = CarriageState.MC1
+    private val mCarriageList = arrayListOf(
+        CarriageState.CentralizedControl,
+        CarriageState.MC1,
+        CarriageState.T,
+        CarriageState.MC2
+    )
+
+    /**
+     * 调节车厢 -
+     */
+    fun turnDownMC() {
+        if (mCarriageIndex == 0) {
+            mCarriageIndex = mCarriageList.size - 1
+        } else {
+            mCarriageIndex  -= 1
+        }
+        setCarriage()
+    }
+
+    /**
+     * 调节车厢 +
+     */
+    fun turnUpMC() {
+        if (mCarriageIndex == mCarriageList.size - 1) {
+            mCarriageIndex = 0
+        } else {
+            mCarriageIndex  += 1
+        }
+        setCarriage()
+    }
+
+    /**
+     * 设置车厢
+     */
+    private fun setCarriage(){
+        mCarriageSelect = mCarriageList[mCarriageIndex]
+        mLiveData.setValue(
+            NaviBarInfo(
+                UpdateType.UPDATE_TYPE_CARRIAGE,
+                resId = mCarriageSelect.nameRes
+            )
+        )
+        SystemManagerService.mCarriageCarProp.propOps.writeToRemote(mCarriageSelect)
+    }
 
     /**
      * 调节温度 -
      */
     fun turnDownTemp() {
+        if (mTemperature > getTemperatureLow()) {
+            mTemperature -= mTemperatureOffset
+            mLiveData.setValue(
+                NaviBarInfo(
+                    UpdateType.UPDATE_TYPE_TEMPERATURE,
+                )
+            )
+        }
     }
 
     /**
      * 调节温度 +
      */
     fun turnUpTemp() {
+        if (mTemperature < getTemperatureHi()) {
+            mTemperature += mTemperatureOffset
+            mLiveData.setValue(
+                NaviBarInfo(
+                    UpdateType.UPDATE_TYPE_TEMPERATURE,
+                )
+            )
+        }
     }
 
-    fun getTemperature() = 22.5F
+    fun getTemperature() = mTemperature
 
     fun getTemperatureHi() = 35F
 

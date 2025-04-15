@@ -22,12 +22,12 @@ import com.raite.crcc.systemui.common.BaseView
 import com.raite.crcc.systemui.common.IConfigChangedListener
 import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.databinding.StatusbarLayoutBinding
-import com.raite.crcc.systemui.ui.volume.VolumeBarManager
 import com.raite.crcc.systemui.utils.Dates
 import com.raite.crcc.systemui.utils.DisplayWindowManager
 import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.UiUtil.setRaiteBackgroundColor
 import com.raite.crcc.systemui.utils.UiUtil.setRaiteTextColor
+import com.raite.crcc.systemui.utils.getString
 import com.raite.crcc.systemui.utils.loge
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -58,6 +58,7 @@ class StatusBarView(
         Observer { (updateType, resId, time, v1, v2, v3, v4): StatusBarInfo ->
             Plog.i(TAG, "updateType = $updateType,resid = $resId,v1 = $v1；max = $v2；current = $v3")
             when (updateType) {
+                UpdateType.UPDATE_TYPE_USE_LOGIN -> updateUseInfo(v1)
                 UpdateType.UPDATE_TYPE_TIME -> updateTimeUi(time)
             }
         }
@@ -72,7 +73,6 @@ class StatusBarView(
         EventBus.getDefault().register(this);
         mViewModel.getLiveData().observeForever(observer)
         mViewModel.getSingleLiveData().observes(observer)
-        mViewModel.getCurrStatus()
         mBind.tvTime.text = Dates().getTimeFormat()
         changeStatusBarSkin()
     }
@@ -96,20 +96,18 @@ class StatusBarView(
 
     @SuppressLint("ClickableViewAccessibility")
     private fun initView() {
-        // todo 下拉面板
-        // QuickSetPanelManager.getInstance().addOccupyPanel(mDisplayWindowManager)
-        mViewModel.showVolumeBar {
-            loge("first call show volume---0---")
-            VolumeBarManager.getInstance().showVolumeBar()
-        }
         mBind.statusView.setOnTouchListener { _, event ->
             // todo 控制下拉面板是否显示隐藏
-            //QuickSetPanelManager.getInstance().onOpenTouchEvent(event)
             return@setOnTouchListener false
         }
     }
 
     override fun onClick(v: View) {
+    }
+
+    private fun updateUseInfo(isLogin: Boolean) {
+        mBind.tvUserName.text = if (isLogin) getString(R.string.str_status_bar_use_num_des)
+        else getString(R.string.str_status_bar_use_no_login)
     }
 
     private fun updateTimeUi(time: String) {

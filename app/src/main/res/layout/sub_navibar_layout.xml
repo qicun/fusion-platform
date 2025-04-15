@@ -4,7 +4,7 @@
     android:id="@+id/naviView"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/nb_bg">
+    android:background="@color/sub_nb_bg">
 
     <ImageButton
         android:id="@+id/cameraaBtn"

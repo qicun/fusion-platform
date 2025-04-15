@@ -18,16 +18,9 @@ import android.view.IWindowManager
 import android.view.WindowManagerGlobal
 import com.android.internal.statusbar.IStatusBarService
 import com.raite.crcc.systemui.common.IConfigChangedListener
-import com.raite.crcc.systemui.ui.ScreenOffManager
 import com.raite.crcc.systemui.ui.ToastUI
-import com.raite.crcc.systemui.ui.allmenu.model.AllMenuRepository
-import com.raite.crcc.systemui.ui.panel.QuickSetPanelManager
 import com.raite.crcc.systemui.ui.subscreen.ScreenController
-import com.raite.crcc.systemui.ui.volume.VolumeBarManager
 import com.raite.crcc.systemui.utils.Plog
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
 
 /**
  * @Author lsh
@@ -62,8 +55,6 @@ class SystemUiMain private constructor(context: Context) :
         // 获取当前语言，与之前记录的语言对比，可用于响应语言改变
         // Locale locale = mContext.getResources().getConfiguration().getLocales().get(0);
         ScreenController.initConfigurationChanged(configuration)
-        QuickSetPanelManager.getInstance().onConfigurationChanged(configuration)
-        VolumeBarManager.getInstance().onConfigurationChanged(configuration)
         Plog.e(TAG, "${TAG}---换肤改变回调====${configuration}")
     }
 
@@ -71,11 +62,7 @@ class SystemUiMain private constructor(context: Context) :
         mWindowManagerService = WindowManagerGlobal.getWindowManagerService()
         registerMessageQueue()
         ScreenController.initScreen(mContext, mCommandQueue)
-        ScreenOffManager.init(mContext)
         ToastUI.getInstance(mContext, mCommandQueue!!)
-        GlobalScope.launch(Dispatchers.IO) {
-            AllMenuRepository.refreshAllApp()
-        }
     }
 
     fun isSystemUiVisible(): Boolean {

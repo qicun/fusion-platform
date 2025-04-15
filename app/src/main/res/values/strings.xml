@@ -15,7 +15,7 @@
 
     <string name="time">16:30</string>
     <string name="date">1月1日   星期一</string>
-    <string name="temp">22.5°</string>
+    <string name="temp">28.0℃</string>
     <string name="mc_def">MC1</string>
     <string name="ac_temperature">%.1f°C</string>
 
@@ -153,6 +153,12 @@
     <string name="str_status_bar_next_station">下一站:</string>
     <string name="str_status_bar_terminal">终点站:</string>
     <string name="str_status_bar_use_no_login">未登录</string>
+
+    <string name="str_systemui_type_unknown">未知</string>
+    <string name="carriage_control_def">集控</string>
+    <string name="carriage_mc1_def">MC1</string>
+    <string name="carriage_t_def">T</string>
+    <string name="carriage_mc2_def">MC2</string>
 
     <string name="str_status_bar_temp_des">28℃</string>
     <string name="str_status_bar_current_station_des">唐山北站</string>

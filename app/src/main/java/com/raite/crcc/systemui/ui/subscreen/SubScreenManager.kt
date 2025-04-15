@@ -38,7 +38,7 @@ class SubScreenManager(
     private var mDisplayId = displayId
     private var mStatusbar: SubStatusBarView? = null
     private var mNavibar: SubNavigationBarView? = null
-    private val TAG = "SubQuickSetPanelManager"
+    private val TAG = "SubScreenManager"
     private var mWindowAdded = false
 
     fun visible() = mWindowAdded

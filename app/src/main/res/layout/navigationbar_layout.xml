@@ -56,7 +56,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/mcDownBtn"
             app:layout_constraintEnd_toStartOf="@id/mcUpBtn"
-            android:text="@string/mc_def" />
+            android:text="@string/carriage_mc1_def" />
 
         <ImageView
             android:id="@+id/mcUpBtn"
