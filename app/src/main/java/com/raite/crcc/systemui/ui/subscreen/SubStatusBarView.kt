@@ -18,6 +18,7 @@ import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
 import com.raite.crcc.systemui.common.IConfigChangedListener
+import com.raite.crcc.systemui.config.CctvConfig
 import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.databinding.SubStatusbarLayoutBinding
 import com.raite.crcc.systemui.ui.status.StatusBarInfo
@@ -44,6 +45,11 @@ class SubStatusBarView(
     private lateinit var mBind: SubStatusbarLayoutBinding
     private val TAG = "SubStatusBarView"
 
+    private val clickIds = intArrayOf(
+        R.id.ivAvatar,
+        R.id.tvUserName,
+    )
+
     /**
      * 回调状态
      */
@@ -67,6 +73,13 @@ class SubStatusBarView(
         mViewModel.getSingleLiveData().observes(observer)
         mBind.tvTime.text = Dates().getTimeFormat()
         changeStatusBarSkin()
+        initView()
+    }
+
+    private fun initView() {
+        for (id in clickIds) {
+            mRootView.findViewById<View>(id).setOnClickListener(this)
+        }
     }
 
     private fun changeStatusBarSkin() {
@@ -79,8 +92,15 @@ class SubStatusBarView(
         mViewModel.changeTime()
     }
 
-
     override fun onClick(v: View) {
+        when (v.id) {
+            R.id.ivAvatar, R.id.tvUserName -> goUseApp()
+        }
+    }
+
+    private fun goUseApp(){
+        Plog.i(TAG, "onclick goUseApp")
+        mViewModel.openCCTVDisplay(CctvConfig.CCTV_USE_LOGIN_CLASS_NAME)
     }
 
     private fun updateUseInfo(isLogin: Boolean) {

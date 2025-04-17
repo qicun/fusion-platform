@@ -152,7 +152,7 @@ class NavigationBarView(
             R.id.mcUpBtn -> turnUpMc()
             R.id.tempDownBtn -> turnDownTemp()
             R.id.tempUpBtn -> turnUpTemp()
-            R.id.airBtn -> {}
+            R.id.airBtn -> goHVAC()
             R.id.warnBtn -> {}
             R.id.quesBtn -> {
                 goSettingHelp()
@@ -197,6 +197,11 @@ class NavigationBarView(
     private fun goSettingHelp() {
         Plog.i(TAG, "onclick goSettingHelp")
         mViewModel.openSettingHelp()
+    }
+
+    private fun goHVAC() {
+        Plog.i(TAG, "onclick goHVAC")
+        mViewModel.openHVAC()
     }
 
     private fun showOrHideAllMenu() {

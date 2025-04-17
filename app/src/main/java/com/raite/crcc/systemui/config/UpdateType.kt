@@ -15,16 +15,21 @@ package com.raite.crcc.systemui.config
 object UpdateType {
     const val UPDATE_TYPE_NONE = 0
 
+    /** 主屏页面显示 **/
+    const val UPDATE_TYPE_DISPLAY = 1
+
+    /** 副屏页面显示 **/
+    const val UPDATE_TYPE_SUB_DISPLAY = 2
+
     /** 用户登录 */
-    const val UPDATE_TYPE_USE_LOGIN = 1
+    const val UPDATE_TYPE_USE_LOGIN = 3
 
     /** 时间 */
-    const val UPDATE_TYPE_TIME = 2
+    const val UPDATE_TYPE_TIME = 4
 
     /** 车厢 **/
-    const val UPDATE_TYPE_CARRIAGE = 3
+    const val UPDATE_TYPE_CARRIAGE = 5
 
     /** 温度 **/
-    const val UPDATE_TYPE_TEMPERATURE = 4
-
+    const val UPDATE_TYPE_TEMPERATURE = 6
 }

@@ -14,14 +14,20 @@ import android.content.IntentFilter
 import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
+import android.view.Display
 import androidx.lifecycle.ViewModel
 import com.raite.crcc.systemui.App
+import com.raite.crcc.systemui.config.CctvConfig
+import com.raite.crcc.systemui.config.DisplayType
+import com.raite.crcc.systemui.config.ScreenConfig
 import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.config.UseConfig
+import com.raite.crcc.systemui.provider.DisplayUtil
 import com.raite.crcc.systemui.utils.Block
 import com.raite.crcc.systemui.utils.Dates
 import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.SingleLiveData
+import com.raite.crcc.systemui.utils.Tools
 import com.raite.crcc.systemui.utils.getTimeFormatUri
 import com.raite.crcc.systemui.utils.getUseLogin
 import com.raite.crcc.systemui.utils.getUseLoginUri
@@ -130,5 +136,15 @@ open class StatusBarVM : ViewModel() {
         mContext.unregisterReceiver(mTimeReceiver)
         mContext.contentResolver.unregisterContentObserver(mUseLoginObserver)
         mContext.contentResolver.unregisterContentObserver(mDateFormatObserver)
+    }
+
+    fun openCCTVDisplay(className: String) {
+        DisplayUtil.updateSubDisplayType(mContext, DisplayType.SUB_DISPLAY_TYPE_OTHER)
+        Tools.openApp(
+            context = mContext,
+            packageName = CctvConfig.CCTV_PACKAGE_NAME,
+            className = className,
+            displayId = ScreenConfig.SECOND_DISPLAY_ID
+        )
     }
 }

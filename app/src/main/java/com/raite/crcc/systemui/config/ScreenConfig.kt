@@ -17,11 +17,13 @@ import com.raite.crcc.systemui.R
  */
 object ScreenConfig {
 
-    val STATUS_BAR_HEIGHT = 72
-//        App.mContext.resources.getDimensionPixelSize(com.android.internal.R.dimen.status_bar_height)
+    val STATUS_BAR_HEIGHT = App.mContext.resources.getDimensionPixelSize(
+        com.android.internal.R.dimen.status_bar_height
+    )
 
-    val NAVIGATION_BAR_HEIGHT = 136
-//        App.mContext.resources.getDimensionPixelSize(com.android.internal.R.dimen.navigation_bar_height)
+    val NAVIGATION_BAR_HEIGHT = App.mContext.resources.getDimensionPixelSize(
+        com.android.internal.R.dimen.navigation_bar_height
+    )
 
     val PANEL_HEIGHT =
         App.mContext.resources.getDimension(R.dimen.panel_height).toInt()

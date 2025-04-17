@@ -261,6 +261,11 @@
         <uses-library
             android:name="android.car"
             android:required="false" />
+
+        <provider
+            android:name=".provider.DisplayContentProvider"
+            android:authorities="com.raite.crcc.systemui.displaycontentprovider"
+            android:exported="true"/>
     </application>
 
 </manifest>
