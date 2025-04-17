@@ -22,7 +22,7 @@ import com.raite.crcc.systemui.config.DisplayType
 import com.raite.crcc.systemui.config.ScreenConfig
 import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.config.UseConfig
-import com.raite.crcc.systemui.provider.DisplayUtil
+import com.raite.crcc.systemui.provider.DisplayManager
 import com.raite.crcc.systemui.utils.Block
 import com.raite.crcc.systemui.utils.Dates
 import com.raite.crcc.systemui.utils.Plog
@@ -139,7 +139,7 @@ open class StatusBarVM : ViewModel() {
     }
 
     fun openCCTVDisplay(className: String) {
-        DisplayUtil.updateSubDisplayType(mContext, DisplayType.SUB_DISPLAY_TYPE_OTHER)
+        DisplayManager.updateSubDisplayType(mContext, DisplayType.SUB_DISPLAY_TYPE_OTHER)
         Tools.openApp(
             context = mContext,
             packageName = CctvConfig.CCTV_PACKAGE_NAME,

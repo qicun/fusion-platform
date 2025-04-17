@@ -8,6 +8,7 @@
 package com.raite.crcc.systemui.provider
 
 import android.net.Uri
+import androidx.core.net.toUri
 
 
 /**
@@ -18,15 +19,15 @@ import android.net.Uri
 object DisplayContract {
 
     const val AUTHORITY: String = "com.raite.crcc.systemui.displaycontentprovider"
-    var BASE_CONTENT_URI: Uri? = Uri.parse("content://"+AUTHORITY)
-    const val PATH_DATA: String = "display"
+    var CONTENT_URI: Uri = ("content://$AUTHORITY").toUri()
 
-    object ItemEntry  {
-        val CONTENT_URI: Uri = BASE_CONTENT_URI!!.buildUpon().appendPath(PATH_DATA).build()
+    const val DISPLAY_SP_NAME: String = "system_display"
+    const val DISPLAY_TYPE: String = "display_type"
+    const val SUB_DISPLAY_TYPE: String = "sub_display_type"
 
-        const val TABLE_NAME: String = "systemui_display"
-        const val COLUMN_ID: String = "_id"
-        const val COLUMN_DISPLAY_ID: String = "display_id"
-        const val COLUMN_DISPLAY_TYPE: String = "display_type"
-    }
+    const val METHOD_GET_DISPLAY_TYPE: String = "get_display_type"
+    const val METHOD_SET_DISPLAY_TYPE: String = "set_display_type"
+    const val METHOD_GET_SUB_DISPLAY_TYPE: String = "get_sub_display_type"
+    const val METHOD_SET_SUB_DISPLAY_TYPE: String = "set_sub_display_type"
+
 }

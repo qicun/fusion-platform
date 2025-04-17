@@ -24,7 +24,7 @@ import com.raite.crcc.systemui.data.system.SystemManagerService
 import com.raite.crcc.systemui.data.type.CarriageState
 import com.raite.crcc.systemui.data.type.SubDisplayState
 import com.raite.crcc.systemui.provider.DisplayContract
-import com.raite.crcc.systemui.provider.DisplayUtil
+import com.raite.crcc.systemui.provider.DisplayManager
 import com.raite.crcc.systemui.ui.subscreen.SubNaviBarInfo
 import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.SingleLiveData
@@ -177,7 +177,7 @@ class NavigationBarVM : ViewModel() {
 
     fun openCCTVDisplay(state: SubDisplayState) {
         mSelectSubDisplayType = state.typeId
-        DisplayUtil.updateSubDisplayType(mContext, state.typeId)
+        DisplayManager.updateSubDisplayType(mContext, state.typeId)
         Tools.openApp(
             context = mContext,
             packageName = CctvConfig.CCTV_PACKAGE_NAME,
@@ -187,10 +187,10 @@ class NavigationBarVM : ViewModel() {
     }
 
     private fun checkDisplayType() {
-        val newDisplayType = DisplayUtil.getDisplayType(mContext)
-        val newSubDisplayType = DisplayUtil.updateSubDisplayType(mContext)
+//        val newDisplayType = DisplayManager.getDisplayType(mContext)
+        val newSubDisplayType = DisplayManager.getSubDisplayType(mContext)
         Plog.i(TAG, "checkDisplayType mSelectDisplayType$mSelectDisplayType "
-                + "newDisplayType:$newDisplayType mSelectSubDisplayType$mSelectSubDisplayType "
+                + "mSelectSubDisplayType$mSelectSubDisplayType "
                 + "newSubDisplayType$newSubDisplayType")
         /*if (mSelectDisplayType != newDisplayType) {
             mSelectDisplayType = newDisplayType
@@ -218,7 +218,7 @@ class NavigationBarVM : ViewModel() {
 
     init{
         mContext.contentResolver.registerContentObserver(
-            DisplayContract.ItemEntry.CONTENT_URI, false, mDisplayTypeObserver
+            DisplayContract.CONTENT_URI, false, mDisplayTypeObserver
         )
     }
 }

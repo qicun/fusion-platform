@@ -13,11 +13,6 @@ package com.raite.crcc.systemui.config
  * @Description
  */
 object DisplayType {
-    //contentprovide里面的主屏_id
-    const val DISPLAY_DB_ID = 1
-    //contentprovide里面的副屏_id
-    const val SUB_DISPLAY_DB_ID= 2
-
     const val DISPLAY_TYPE_NONE = 0
 
     /** 控制屏 - 其他页面（不在底部高亮图片显示页） */
