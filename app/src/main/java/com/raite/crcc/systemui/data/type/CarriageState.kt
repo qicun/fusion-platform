@@ -13,11 +13,10 @@ import com.raite.crcc.systemui.R
 /**
  * 车厢
  */
-sealed class CarriageState(@StringRes val nameRes: Int) {
-    data object Unknown : CarriageState(R.string.str_systemui_type_unknown)
-    data object CentralizedControl : CarriageState(R.string.carriage_control_def)
-    data object MC1 : CarriageState(R.string.carriage_mc1_def)
-    data object T : CarriageState( R.string.carriage_t_def)
-    data object MC2 : CarriageState(R.string.carriage_mc2_def)
-
+sealed class CarriageState(val typeId: Int = 0, @StringRes val nameRes: Int) {
+    data object Unknown : CarriageState(nameRes = R.string.str_systemui_type_unknown)
+    data object MC1 : CarriageState(1, R.string.carriage_mc1_def)
+    data object T : CarriageState(2, R.string.carriage_t_def)
+    data object MC2 : CarriageState(3, R.string.carriage_mc2_def)
+    data object CentralizedControl : CarriageState(4 , R.string.carriage_control_def)
 }

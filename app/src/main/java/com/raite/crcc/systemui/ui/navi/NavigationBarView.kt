@@ -23,6 +23,8 @@ import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
 import com.raite.crcc.systemui.common.IConfigChangedListener
 import com.raite.crcc.systemui.config.UpdateType
+import com.raite.crcc.systemui.data.type.DisplayState
+import com.raite.crcc.systemui.data.type.SubDisplayState
 import com.raite.crcc.systemui.databinding.NavigationbarLayoutBinding
 import com.raite.crcc.systemui.utils.KeyEventUtil
 import com.raite.crcc.systemui.utils.Plog
@@ -59,13 +61,15 @@ class NavigationBarView(
         R.id.quesBtn,
     )
 
-    private val tabIds = intArrayOf(
-        R.id.homeBtn,
-        R.id.setBtn,
-        R.id.airBtn,
-        R.id.warnBtn,
-        R.id.quesBtn,
+    private val mDisplays = arrayOf(
+        DisplayState.Home,
+        DisplayState.Setting,
+        DisplayState.Hvac,
+        DisplayState.Fault,
+        DisplayState.Info,
     )
+
+    private val tabIds = mDisplays.map { it.viewId }.toIntArray()
 
     fun getRootView(): View = mRootView
 
@@ -74,6 +78,11 @@ class NavigationBarView(
         when (type) {
             UpdateType.UPDATE_TYPE_TEMPERATURE -> updateTemp()
             UpdateType.UPDATE_TYPE_CARRIAGE -> resId?.let { updateCarriage(it) }
+            UpdateType.UPDATE_TYPE_DISPLAY -> {
+                resId?.let{
+                    updateSelectItemByState(DisplayState.fromTypeId(it))
+                }
+            }
         }
     }
 
@@ -90,6 +99,7 @@ class NavigationBarView(
             mRootView.findViewById<View>(id).setOnClickListener(this)
         }
         initAcTempLongClick()
+        updateCarriage(mViewModel.getCarriageSelect().nameRes)
     }
 
     private fun updateCarriage(resId: Int) {
@@ -144,7 +154,7 @@ class NavigationBarView(
     }
 
     override fun onClick(v: View) {
-        updateSelectItemState(v.id)
+        updateSelectItemByID(v.id)
         when (v.id) {
             R.id.homeBtn -> goHome()
             R.id.setBtn -> goSetting()
@@ -160,7 +170,8 @@ class NavigationBarView(
         }
     }
 
-    private fun updateSelectItemState(selId: Int){
+    private fun updateSelectItemByID(selId: Int){
+        Plog.d(TAG, "updateSelectItemByID:$selId")
         if (tabIds.contains(selId)) {
             for (id in tabIds) {
                 mRootView.findViewById<View>(id).isSelected = selId == id
@@ -168,19 +179,30 @@ class NavigationBarView(
         }
     }
 
+    private fun updateSelectItemByState(selDisplay: DisplayState){
+        Plog.i(TAG, "updateSelectItemByState selDisplay:$selDisplay")
+        for (item in mDisplays) {
+            mRootView.findViewById<View>(item.viewId).isSelected = selDisplay == item
+        }
+    }
+
     private fun turnUpMc() {
+        Plog.i(TAG, "onclick turnUpMc")
         mViewModel.turnUpMC()
     }
 
     private fun turnDownMc() {
+        Plog.i(TAG, "onclick turnDownMc")
         mViewModel.turnDownMC()
     }
 
     private fun turnUpTemp() {
+        Plog.i(TAG, "onclick turnUpTemp")
         mViewModel.turnUpTemp()
     }
 
     private fun turnDownTemp() {
+        Plog.i(TAG, "onclick turnDownTemp")
         mViewModel.turnDownTemp()
     }
 

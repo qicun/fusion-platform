@@ -14,7 +14,6 @@ import android.content.IntentFilter
 import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
-import android.view.Display
 import androidx.lifecycle.ViewModel
 import com.raite.crcc.systemui.App
 import com.raite.crcc.systemui.config.CctvConfig
@@ -22,7 +21,7 @@ import com.raite.crcc.systemui.config.DisplayType
 import com.raite.crcc.systemui.config.ScreenConfig
 import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.config.UseConfig
-import com.raite.crcc.systemui.provider.DisplayManager
+import com.raite.crcc.systemui.provider.DefaultProviderManager
 import com.raite.crcc.systemui.utils.Block
 import com.raite.crcc.systemui.utils.Dates
 import com.raite.crcc.systemui.utils.Plog
@@ -139,7 +138,7 @@ open class StatusBarVM : ViewModel() {
     }
 
     fun openCCTVDisplay(className: String) {
-        DisplayManager.updateSubDisplayType(mContext, DisplayType.SUB_DISPLAY_TYPE_OTHER)
+        DefaultProviderManager.setSubDisplayType(mContext, DisplayType.SUB_DISPLAY_TYPE_OTHER)
         Tools.openApp(
             context = mContext,
             packageName = CctvConfig.CCTV_PACKAGE_NAME,

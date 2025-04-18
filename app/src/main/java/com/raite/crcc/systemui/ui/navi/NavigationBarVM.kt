@@ -23,8 +23,8 @@ import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.data.system.SystemManagerService
 import com.raite.crcc.systemui.data.type.CarriageState
 import com.raite.crcc.systemui.data.type.SubDisplayState
-import com.raite.crcc.systemui.provider.DisplayContract
-import com.raite.crcc.systemui.provider.DisplayManager
+import com.raite.crcc.systemui.provider.DefaultProviderContract
+import com.raite.crcc.systemui.provider.DefaultProviderManager
 import com.raite.crcc.systemui.ui.subscreen.SubNaviBarInfo
 import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.SingleLiveData
@@ -44,7 +44,7 @@ class NavigationBarVM : ViewModel() {
     private var mHvacSubWindowShow = false
     private var mContext = App.mContext
 
-    private val mDisplayTypeObserver: DisplayTypeObserver = DisplayTypeObserver()
+    private val mProviderObserver: ContentProviderObserver = ContentProviderObserver()
     private var mSelectDisplayType = DisplayType.DISPLAY_TYPE_NONE
     private var mSelectSubDisplayType = DisplayType.DISPLAY_TYPE_NONE
 
@@ -60,23 +60,24 @@ class NavigationBarVM : ViewModel() {
     private var mTemperatureOffset = 0.5f
 
     //选中的车厢
-    private var mCarriageIndex = 1
-    private var mCarriageSelect : CarriageState = CarriageState.MC1
+    private var mCarriageSelect : CarriageState = CarriageState.Unknown
+    private var mCarriageSelIndex = mCarriageSelect.typeId - 1
+
     private val mCarriageList = arrayListOf(
-        CarriageState.CentralizedControl,
         CarriageState.MC1,
         CarriageState.T,
-        CarriageState.MC2
+        CarriageState.MC2,
+        CarriageState.CentralizedControl,
     )
 
     /**
      * 调节车厢 -
      */
     fun turnDownMC() {
-        if (mCarriageIndex == 0) {
-            mCarriageIndex = mCarriageList.size - 1
+        if (mCarriageSelIndex <= 0) {
+            mCarriageSelIndex = mCarriageList.size - 1
         } else {
-            mCarriageIndex  -= 1
+            mCarriageSelIndex  -= 1
         }
         setCarriage()
     }
@@ -85,10 +86,10 @@ class NavigationBarVM : ViewModel() {
      * 调节车厢 +
      */
     fun turnUpMC() {
-        if (mCarriageIndex == mCarriageList.size - 1) {
-            mCarriageIndex = 0
+        if (mCarriageSelIndex >= mCarriageList.size - 1) {
+            mCarriageSelIndex = 0
         } else {
-            mCarriageIndex  += 1
+            mCarriageSelIndex  += 1
         }
         setCarriage()
     }
@@ -97,7 +98,13 @@ class NavigationBarVM : ViewModel() {
      * 设置车厢
      */
     private fun setCarriage(){
-        mCarriageSelect = mCarriageList[mCarriageIndex]
+        if (mCarriageSelIndex >= 0 && mCarriageSelIndex<= mCarriageList.size - 1) {
+            mCarriageSelect = mCarriageList[mCarriageSelIndex]
+        } else {
+            mCarriageSelect = CarriageState.Unknown
+            mCarriageSelIndex = mCarriageSelect.typeId -1
+        }
+
         mLiveData.setValue(
             NaviBarInfo(
                 UpdateType.UPDATE_TYPE_CARRIAGE,
@@ -105,6 +112,7 @@ class NavigationBarVM : ViewModel() {
             )
         )
         SystemManagerService.mCarriageCarProp.propOps.writeToRemote(mCarriageSelect)
+        DefaultProviderManager.setCarriageType(mContext, mCarriageSelect.typeId)
     }
 
     /**
@@ -135,6 +143,8 @@ class NavigationBarVM : ViewModel() {
         }
     }
 
+    fun getCarriageSelect() = mCarriageSelect
+
     fun getTemperature() = mTemperature
 
     fun getTemperatureHi() = 35F
@@ -146,11 +156,7 @@ class NavigationBarVM : ViewModel() {
     fun getTemperatureLowDisplay() = "LOW"
 
     fun openSettingApp() {
-        val intent = Intent(SettingsConfig.ACTION_SYSTEM_FRAGMENT_BRAKE_OPEN)
-        intent.component = ComponentName(
-            SettingsConfig.SETTINGS_PACKAGE_NAME, SettingsConfig.SETTINGS_CLASS_NAME,
-        )
-        Tools.openApp(context = mContext, intent, Display.DEFAULT_DISPLAY)
+
     }
 
     /**
@@ -162,6 +168,7 @@ class NavigationBarVM : ViewModel() {
             SettingsConfig.SETTINGS_PACKAGE_NAME, SettingsConfig.SETTINGS_CLASS_NAME,
         )
         Tools.openApp(context = mContext, intent, Display.DEFAULT_DISPLAY)
+        DefaultProviderManager.setDisplayType(mContext, DisplayType.DISPLAY_TYPE_HVAC)
     }
 
     /**
@@ -173,11 +180,12 @@ class NavigationBarVM : ViewModel() {
             SettingsConfig.SETTINGS_PACKAGE_NAME, SettingsConfig.SETTINGS_HELP_ACTIVITY_CLASS_NAME,
         )
         Tools.openApp(context = mContext, intent, Display.DEFAULT_DISPLAY)
+        DefaultProviderManager.setDisplayType(mContext, DisplayType.DISPLAY_TYPE_INFO)
     }
 
     fun openCCTVDisplay(state: SubDisplayState) {
         mSelectSubDisplayType = state.typeId
-        DisplayManager.updateSubDisplayType(mContext, state.typeId)
+        DefaultProviderManager.setSubDisplayType(mContext, state.typeId)
         Tools.openApp(
             context = mContext,
             packageName = CctvConfig.CCTV_PACKAGE_NAME,
@@ -186,13 +194,17 @@ class NavigationBarVM : ViewModel() {
         )
     }
 
-    private fun checkDisplayType() {
-//        val newDisplayType = DisplayManager.getDisplayType(mContext)
-        val newSubDisplayType = DisplayManager.getSubDisplayType(mContext)
-        Plog.i(TAG, "checkDisplayType mSelectDisplayType$mSelectDisplayType "
-                + "mSelectSubDisplayType$mSelectSubDisplayType "
-                + "newSubDisplayType$newSubDisplayType")
-        /*if (mSelectDisplayType != newDisplayType) {
+    private fun checkContentProvider() {
+        val newDisplayType = DefaultProviderManager.getDisplayType(mContext)
+        val newSubDisplayType = DefaultProviderManager.getSubDisplayType(mContext)
+        val newCarriageTypeIndex = DefaultProviderManager.getCarriageType(mContext) - 1
+        Plog.i(TAG, "checkDisplayType mSelectDisplayType:$mSelectDisplayType "
+                + "newDisplayType:$newDisplayType "
+                + "mSelectSubDisplayType:$mSelectSubDisplayType "
+                + "newSubDisplayType:$newSubDisplayType"
+                + "mCarriageSelIndex:$mCarriageSelIndex "
+                + "newCarriageTypeIndex:$newCarriageTypeIndex")
+        if (mSelectDisplayType != newDisplayType) {
             mSelectDisplayType = newDisplayType
             mLiveData.setValue(
                 NaviBarInfo(
@@ -200,7 +212,7 @@ class NavigationBarVM : ViewModel() {
                     resId = mSelectDisplayType
                 )
             )
-        }*/
+        }
         if (mSelectSubDisplayType != newSubDisplayType) {
             mSelectSubDisplayType = newSubDisplayType
             mLiveData.setValue(
@@ -210,15 +222,31 @@ class NavigationBarVM : ViewModel() {
                 )
             )
         }
+
+        if (mCarriageSelIndex != newCarriageTypeIndex) {
+            mCarriageSelIndex = newCarriageTypeIndex
+            if (mCarriageSelIndex >= 0 && mCarriageSelIndex<= mCarriageList.size - 1) {
+                mCarriageSelect = mCarriageList[mCarriageSelIndex]
+            } else {
+                mCarriageSelect = CarriageState.Unknown
+                mCarriageSelIndex = mCarriageSelect.typeId -1
+            }
+            mLiveData.setValue(
+                NaviBarInfo(
+                    UpdateType.UPDATE_TYPE_CARRIAGE,
+                    resId = mCarriageSelect.nameRes
+                )
+            )
+        }
     }
 
-    inner class DisplayTypeObserver : ContentObserver(Handler(Looper.getMainLooper())) {
-        override fun onChange(selfChange: Boolean) = checkDisplayType()
+    inner class ContentProviderObserver : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) = checkContentProvider()
     }
 
     init{
         mContext.contentResolver.registerContentObserver(
-            DisplayContract.CONTENT_URI, false, mDisplayTypeObserver
+            DefaultProviderContract.CONTENT_URI, false, mProviderObserver
         )
     }
 }

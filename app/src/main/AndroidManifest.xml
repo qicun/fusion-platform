@@ -263,8 +263,8 @@
             android:required="false" />
 
         <provider
-            android:name=".provider.DisplayContentProvider"
-            android:authorities="com.raite.crcc.systemui.displaycontentprovider"
+            android:name=".provider.DefaultProvider"
+            android:authorities="com.raite.crcc.systemui.defaultprovider"
             android:exported="true"/>
     </application>
 

@@ -16,18 +16,24 @@ import androidx.core.net.toUri
  * @Date 2023/12/18
  * @Description
  */
-object DisplayContract {
+object DefaultProviderContract {
 
-    const val AUTHORITY: String = "com.raite.crcc.systemui.displaycontentprovider"
+    const val AUTHORITY: String = "com.raite.crcc.systemui.defaultprovider"
     var CONTENT_URI: Uri = ("content://$AUTHORITY").toUri()
 
-    const val DISPLAY_SP_NAME: String = "system_display"
-    const val DISPLAY_TYPE: String = "display_type"
-    const val SUB_DISPLAY_TYPE: String = "sub_display_type"
+    const val DEFAULT_SP_NAME: String = "rail_systemui"
+
+    //主屏显示类型
+    const val KEY_DISPLAY_TYPE: String = "display_type"
+    //副屏显示类似
+    const val KEY_SUB_DISPLAY_TYPE: String = "sub_display_type"
+    //选中车厢类型
+    const val KEY_CARRIAGE_TYPE: String = "carriage_type"
 
     const val METHOD_GET_DISPLAY_TYPE: String = "get_display_type"
     const val METHOD_SET_DISPLAY_TYPE: String = "set_display_type"
     const val METHOD_GET_SUB_DISPLAY_TYPE: String = "get_sub_display_type"
     const val METHOD_SET_SUB_DISPLAY_TYPE: String = "set_sub_display_type"
-
+    const val METHOD_GET_CARRIAGE_TYPE: String = "get_carriage_type"
+    const val METHOD_SET_CARRIAGE_TYPE: String = "set_carriage_type"
 }

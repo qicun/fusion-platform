@@ -41,13 +41,7 @@ object SystemManagerService {
 
     private fun CarriageState?.carriage2carPropertyValue(): Int {
         LogUtil.i(TAG, "carPropertyValue2ABS: $this")
-        return when (this) {
-            CarriageState.MC1 -> 1
-            CarriageState.T -> 2
-            CarriageState.MC2 -> 3
-            CarriageState.CentralizedControl -> 4
-            else -> 0
-        }
+        return this?.typeId ?: 0
     }
 
     /////////////////////////////////////////////////////////////

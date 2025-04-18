@@ -13,6 +13,7 @@ package com.raite.crcc.systemui.config
  * @Description
  */
 object DisplayType {
+    /** 默认值 */
     const val DISPLAY_TYPE_NONE = 0
 
     /** 控制屏 - 其他页面（不在底部高亮图片显示页） */
@@ -41,7 +42,7 @@ object DisplayType {
     /** 监控屏 -360 */
     const val SUB_DISPLAY_TYPE_A360 = 202
 
-    /** 监控屏 -监控 */
+    /** 监控屏 -视频 */
     const val SUB_DISPLAY_TYPE_VIDEO = 203
 
     /** 监控屏 -硬盘 */
