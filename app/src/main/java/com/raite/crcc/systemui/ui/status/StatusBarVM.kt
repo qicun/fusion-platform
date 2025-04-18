@@ -50,6 +50,7 @@ open class StatusBarVM : ViewModel() {
     private val mUseLoginObserver: UseLoginObserver = UseLoginObserver()
     private val mDateFormatObserver: DateFormatObserver = DateFormatObserver()
     private var isCarLinked = false
+    private var mIsLogin = false
 
     companion object {
         private const val TAG = "StatusBarVM"
@@ -85,11 +86,12 @@ open class StatusBarVM : ViewModel() {
     }
 
     private fun checkUseLogin() {
-        var isLogin = mContext.getUseLogin() == UseConfig.USE_LOGIN_ALREADY_ID
+        mIsLogin = mContext.getUseLogin() == UseConfig.USE_LOGIN_ALREADY_ID
+        Plog.i(TAG, "checkUseLogin $mIsLogin")
         mLiveData.setValue(
             StatusBarInfo(
                 UpdateType.UPDATE_TYPE_USE_LOGIN,
-                value1 = isLogin
+                value1 = mIsLogin
             )
         )
     }
@@ -137,13 +139,24 @@ open class StatusBarVM : ViewModel() {
         mContext.contentResolver.unregisterContentObserver(mDateFormatObserver)
     }
 
-    fun openCCTVDisplay(className: String) {
+    fun openCCTVUse() {
+        Plog.i(TAG, "openCCTVUse $mIsLogin")
         DefaultProviderManager.setSubDisplayType(mContext, DisplayType.SUB_DISPLAY_TYPE_OTHER)
-        Tools.openApp(
-            context = mContext,
-            packageName = CctvConfig.CCTV_PACKAGE_NAME,
-            className = className,
-            displayId = ScreenConfig.SECOND_DISPLAY_ID
-        )
+        if (mIsLogin) {
+            Tools.openService(
+                context = mContext,
+                packageName = CctvConfig.CCTV_PACKAGE_NAME,
+                className = CctvConfig.CCTV_SERVICE_CLASS_NAME,
+                key = CctvConfig.CCTV_KEY_USE_LOGIN_TYPE,
+                value = CctvConfig.CCTV_VALUE_USE_LOGIN_TYPE
+            )
+        } else {
+            Tools.openApp(
+                context = mContext,
+                packageName = CctvConfig.CCTV_PACKAGE_NAME,
+                className = CctvConfig.CCTV_USE_LOGIN_CLASS_NAME,
+                displayId = ScreenConfig.SECOND_DISPLAY_ID
+            )
+        }
     }
 }

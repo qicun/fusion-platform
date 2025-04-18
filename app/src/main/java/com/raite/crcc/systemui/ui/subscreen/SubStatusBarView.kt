@@ -100,12 +100,18 @@ class SubStatusBarView(
 
     private fun goUseApp(){
         Plog.i(TAG, "onclick goUseApp")
-        mViewModel.openCCTVDisplay(CctvConfig.CCTV_USE_LOGIN_CLASS_NAME)
+        mViewModel.openCCTVUse()
     }
 
     private fun updateUseInfo(isLogin: Boolean) {
-        mBind.tvUserName.text = if (isLogin) getString(R.string.str_status_bar_use_num_des)
-        else getString(R.string.str_status_bar_use_no_login)
+        Plog.i(TAG, "updateUseInfo isLogin:$isLogin")
+        if (isLogin) {
+            mBind.tvUserName.text = getString(R.string.str_status_bar_use_num_des)
+            mBind.ivAvatar.setImageResource(R.drawable.icon_user_head)
+        } else {
+            mBind.tvUserName.text = getString(R.string.str_status_bar_use_no_login)
+            mBind.ivAvatar.setImageResource(R.drawable.icon_user)
+        }
     }
 
     private fun updateTimeUi(time: String) {

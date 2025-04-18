@@ -102,6 +102,24 @@ object Tools {
         context.startActivity(intent, options.toBundle())
     }
 
+
+    fun openService(
+        context: Context,
+        packageName: String,
+        className: String,
+        key: String = "",
+        value: String = ""
+    ) {
+        val intent = Intent()
+        if (key.isNotEmpty()) {
+            val bundle = Bundle()
+            bundle.putString(key, value)
+            intent.putExtras(bundle)
+        }
+        intent.component = ComponentName(packageName, className)
+        context.startService(intent)
+    }
+
     private fun getScreenW(context: Context): Int {
         val wm = ServiceConfig.getWindowManagerByUiContext(context)
         return wm.currentWindowMetrics.bounds.right

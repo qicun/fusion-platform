@@ -24,4 +24,9 @@ object CctvConfig {
     const val CCTV_VIDEO_CLASS_NAME = "com.raite.crcc.cctv.ui.video.VideoActivity"
     const val CCTV_DISK_CLASS_NAME = "com.raite.crcc.cctv.ui.device.DeviceActivity"
     const val CCTV_LOG_CLASS_NAME = "com.raite.crcc.cctv.ui.log.LogActivity"
+
+    // service class name
+    const val CCTV_SERVICE_CLASS_NAME = "com.raite.crcc.cctv.service.CctvHmiService"
+    const val CCTV_KEY_USE_LOGIN_TYPE = "type"
+    const val CCTV_VALUE_USE_LOGIN_TYPE = "CCTV_User_Login_Open"
 }
