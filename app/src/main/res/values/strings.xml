@@ -16,6 +16,7 @@
     <string name="time">16:30</string>
     <string name="date">1月1日   星期一</string>
     <string name="temp">28.0℃</string>
+    <string name="default_temp">__</string>
     <string name="mc_def">MC1</string>
     <string name="ac_temperature">%.1f°C</string>
 

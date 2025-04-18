@@ -44,6 +44,16 @@ object SystemManagerService {
         return this?.typeId ?: 0
     }
 
+    /**
+     * 选择车厢
+     */
+    fun setCarriageSelection(zone: CarriageState) {
+        val propertyValue: PropertyValue<CarriageState> =
+            mCarriageCarProp.propOps.read.value.value ?: PropertyValue()
+        mCarriageCarProp.propOps.updateLocalAndRemoteWithDefault(
+            propertyValue.copy(value = zone)
+        )
+    }
     /////////////////////////////////////////////////////////////
     init {
         LogUtil.i(TAG, "init")

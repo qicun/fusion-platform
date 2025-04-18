@@ -23,6 +23,7 @@ import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
 import com.raite.crcc.systemui.common.IConfigChangedListener
 import com.raite.crcc.systemui.config.UpdateType
+import com.raite.crcc.systemui.data.type.CarriageState
 import com.raite.crcc.systemui.data.type.DisplayState
 import com.raite.crcc.systemui.data.type.SubDisplayState
 import com.raite.crcc.systemui.databinding.NavigationbarLayoutBinding
@@ -100,6 +101,7 @@ class NavigationBarView(
         }
         initAcTempLongClick()
         updateCarriage(mViewModel.getCarriageSelect().nameRes)
+        updateTemp()
     }
 
     private fun updateCarriage(resId: Int) {
@@ -107,23 +109,26 @@ class NavigationBarView(
     }
 
     private fun updateTemp() {
-        val temperature = mViewModel.getTemperature()
-        if (temperature <= mViewModel.getTemperatureLow()) {
-            mBind.tempDownBtn.setGreyView(true)
-            mBind.tempUpBtn.setGreyView(false)
-            mBind.tempTv.text = mViewModel.getTemperatureLowDisplay()
-        } else if (temperature >= mViewModel.getTemperatureHi()) {
-            mBind.tempTv.text = mViewModel.getTemperatureHiDisplay()
+        if (mViewModel.getCarriageSelect().isUnknownOrAll()) {
             mBind.tempUpBtn.setGreyView(true)
-            mBind.tempDownBtn.setGreyView(false)
+            mBind.tempDownBtn.setGreyView(true)
+            mBind.tempTv.text = getString(R.string.default_temp)
         } else {
-            mBind.tempUpBtn.setGreyView(false)
-            mBind.tempDownBtn.setGreyView(false)
-            mBind.tempTv.text =
-                String.format(
-                    getString(R.string.ac_temperature),
-                    mViewModel.getTemperature()
-                )
+            val temperature = mViewModel.getTemperature()
+            if (temperature <= mViewModel.getTemperatureLow()) {
+                mBind.tempDownBtn.setGreyView(true)
+                mBind.tempUpBtn.setGreyView(false)
+            } else if (temperature >= mViewModel.getTemperatureHi()) {
+                mBind.tempUpBtn.setGreyView(true)
+                mBind.tempDownBtn.setGreyView(false)
+            } else {
+                mBind.tempUpBtn.setGreyView(false)
+                mBind.tempDownBtn.setGreyView(false)
+
+            }
+            mBind.tempTv.text = String.format(
+                getString(R.string.ac_temperature), mViewModel.getTemperature()
+            )
         }
     }
 
@@ -198,12 +203,16 @@ class NavigationBarView(
 
     private fun turnUpTemp() {
         Plog.i(TAG, "onclick turnUpTemp")
-        mViewModel.turnUpTemp()
+        if (mViewModel.getCarriageSelect().isSingleZone()) {
+            mViewModel.turnUpTemp()
+        }
     }
 
     private fun turnDownTemp() {
         Plog.i(TAG, "onclick turnDownTemp")
-        mViewModel.turnDownTemp()
+        if (mViewModel.getCarriageSelect().isSingleZone()) {
+            mViewModel.turnDownTemp()
+        }
     }
 
     private fun goHome() {

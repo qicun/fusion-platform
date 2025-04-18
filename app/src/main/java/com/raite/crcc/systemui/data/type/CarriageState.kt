@@ -18,5 +18,19 @@ sealed class CarriageState(val typeId: Int = 0, @StringRes val nameRes: Int) {
     data object MC1 : CarriageState(1, R.string.carriage_mc1_def)
     data object T : CarriageState(2, R.string.carriage_t_def)
     data object MC2 : CarriageState(3, R.string.carriage_mc2_def)
-    data object CentralizedControl : CarriageState(4 , R.string.carriage_control_def)
+    data object ALL : CarriageState(4 , R.string.carriage_control_def)
+
+    /**
+     * 是否是Unknown或ALL
+     */
+    fun isUnknownOrAll(): Boolean {
+        return this == Unknown || this == ALL
+    }
+
+    /**
+     * 是单独车厢
+     */
+    fun isSingleZone(): Boolean {
+        return this == MC1 || this == T || this == MC2
+    }
 }
