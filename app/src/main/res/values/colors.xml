@@ -13,10 +13,10 @@
     <!-- 导航栏 -->
     <color name="nb_bg">#00000000</color>
 
-    <!-- 360屏状态栏-->
-    <color name="sub_status_bar_bg">#161D2E</color>
-    <!-- 360屏导航栏 -->
-    <color name="sub_nb_bg">#161D2E</color>
+    <!-- 360副屏状态栏-->
+    <color name="sub_status_bar_bg">#00000000</color>
+    <!-- 360副屏导航栏 -->
+    <color name="sub_nb_bg">#00000000</color>
 
     <color name="no_skin_txt_white">#ffffff</color>
     <color name="no_skin_txt_black">#000000</color>
