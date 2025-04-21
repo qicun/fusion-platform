@@ -141,7 +141,6 @@ open class StatusBarVM : ViewModel() {
 
     fun openCCTVUse() {
         Plog.i(TAG, "openCCTVUse $mIsLogin")
-        DefaultProviderManager.setSubDisplayType(mContext, DisplayType.SUB_DISPLAY_TYPE_OTHER)
         if (mIsLogin) {
             Tools.openService(
                 context = mContext,
@@ -151,6 +150,7 @@ open class StatusBarVM : ViewModel() {
                 value = CctvConfig.CCTV_VALUE_USE_LOGIN_TYPE
             )
         } else {
+            DefaultProviderManager.setSubDisplayType(mContext, DisplayType.SUB_DISPLAY_TYPE_OTHER)
             Tools.openApp(
                 context = mContext,
                 packageName = CctvConfig.CCTV_PACKAGE_NAME,

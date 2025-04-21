@@ -7,7 +7,6 @@
 
 package com.raite.crcc.systemui.ui.navi
 
-import android.content.ComponentName
 import android.content.Intent
 import android.database.ContentObserver
 import android.os.Handler
@@ -19,16 +18,17 @@ import com.raite.crcc.systemui.App
 import com.raite.crcc.systemui.config.CctvConfig
 import com.raite.crcc.systemui.config.DisplayType
 import com.raite.crcc.systemui.config.ScreenConfig
-import com.raite.crcc.systemui.config.SettingsConfig
 import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.data.hvac.HvacManagerService
 import com.raite.crcc.systemui.data.hvac.HvacManagerService.HVAC_DEFAULT_TEMP
 import com.raite.crcc.systemui.data.system.SystemManagerService
 import com.raite.crcc.systemui.data.type.CarriageState
+import com.raite.crcc.systemui.data.type.DisplayState
 import com.raite.crcc.systemui.data.type.SubDisplayState
 import com.raite.crcc.systemui.provider.DefaultProviderContract
 import com.raite.crcc.systemui.provider.DefaultProviderManager
 import com.raite.crcc.systemui.ui.subscreen.SubNaviBarInfo
+import com.raite.crcc.systemui.utils.KeyEventUtil
 import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.SingleLiveData
 import com.raite.crcc.systemui.utils.Tools
@@ -141,29 +141,37 @@ class NavigationBarVM : ViewModel() {
      * 调节温度 -
      */
     fun turnDownTemp() {
-        if (mTemperature > getTemperatureLow()) {
-            mTemperature -= mTemperatureOffset
-            setTemp()
-        }
+        setTemp(mTemperature - mTemperatureOffset)
     }
 
     /**
      * 调节温度 +
      */
     fun turnUpTemp() {
-        if (mTemperature < getTemperatureHi()) {
-            mTemperature += mTemperatureOffset
-            setTemp()
-        }
+        setTemp(mTemperature + mTemperatureOffset)
     }
 
     /**
      * 设置温度
      */
-    private fun setTemp(){
+    private fun setTemp(temp: Float){
         Plog.i(TAG,  "setTemp mTemperature:$mTemperature")
-        mLiveData.setValue(NaviBarInfo(UpdateType.UPDATE_TYPE_TEMPERATURE))
-        HvacManagerService.setCurrentZoneTemperature(mTemperature)
+        val tempCheck = checkTemperature(temp)
+        if (mTemperature != tempCheck) {
+            mTemperature = tempCheck
+            mLiveData.setValue(NaviBarInfo(UpdateType.UPDATE_TYPE_TEMPERATURE))
+            HvacManagerService.setCurrentZoneTemperature(mTemperature)
+        }
+    }
+
+    private fun checkTemperature(temp: Float): Float {
+        if (temp < getTemperatureLow()) {
+            return getTemperatureLow()
+        }
+        if (temp > getTemperatureHi()) {
+            return getTemperatureHi()
+        }
+        return temp
     }
 
     fun getCarriageSelect() = mCarriageSelect
@@ -174,34 +182,23 @@ class NavigationBarVM : ViewModel() {
 
     fun getTemperatureLow() = 14.0f
 
-    fun openSettingApp() {
-
+    fun goHome(displayId: Int) {
+        KeyEventUtil.backHome(displayId)
+        DefaultProviderManager.setDisplayType(mContext, DisplayType.DISPLAY_TYPE_HOME)
     }
 
     /**
-     * 打开空调页面
+     * 打开主屏页面
      */
-    fun openHVAC() {
-        val intent = Intent(SettingsConfig.ACTION_SYSTEM_FRAGMENT_HVAC_OPEN)
-        intent.component = ComponentName(
-            SettingsConfig.SETTINGS_PACKAGE_NAME, SettingsConfig.SETTINGS_CLASS_NAME,
-        )
+    fun openControllerDisplay(state: DisplayState) {
+        val intent = Intent(state.classAction)
         Tools.openApp(context = mContext, intent, Display.DEFAULT_DISPLAY)
-        DefaultProviderManager.setDisplayType(mContext, DisplayType.DISPLAY_TYPE_HVAC)
+        DefaultProviderManager.setDisplayType(mContext, state.typeId)
     }
 
     /**
-     * 打开系统帮助页面
+     * 打开副屏页面
      */
-    fun openSettingHelp() {
-        val intent = Intent(SettingsConfig.ACTION_HELP_FRAGMENT_OPEN)
-        intent.component = ComponentName(
-            SettingsConfig.SETTINGS_PACKAGE_NAME, SettingsConfig.SETTINGS_HELP_ACTIVITY_CLASS_NAME,
-        )
-        Tools.openApp(context = mContext, intent, Display.DEFAULT_DISPLAY)
-        DefaultProviderManager.setDisplayType(mContext, DisplayType.DISPLAY_TYPE_INFO)
-    }
-
     fun openCCTVDisplay(state: SubDisplayState) {
         mSelectSubDisplayType = state.typeId
         DefaultProviderManager.setSubDisplayType(mContext, state.typeId)
@@ -272,7 +269,7 @@ class NavigationBarVM : ViewModel() {
             launch {
                 HvacManagerService.mPassengerZoneTempRow2CarProp.propOps.read.collectLatest {
                     Plog.i(TAG,  "mPassengerZoneTempRow2CarProp collectLatest:$it")
-                    mTemperatureT= it.value?.value ?: HVAC_DEFAULT_TEMP
+                    mTemperatureT = it.value?.value ?: HVAC_DEFAULT_TEMP
                     if (mCarriageSelect == CarriageState.T && mTemperature != mTemperatureT) {
                         mTemperature = mTemperatureT
                         mLiveData.setValue(NaviBarInfo(UpdateType.UPDATE_TYPE_TEMPERATURE))
@@ -283,7 +280,7 @@ class NavigationBarVM : ViewModel() {
             launch {
                 HvacManagerService.mPassengerZoneTempRow3CarProp.propOps.read.collectLatest {
                     Plog.i(TAG,  "mPassengerZoneTempRow3CarProp collectLatest:$it")
-                    mTemperatureMC2= it.value?.value ?: HVAC_DEFAULT_TEMP
+                    mTemperatureMC2 = it.value?.value ?: HVAC_DEFAULT_TEMP
                     if (mCarriageSelect == CarriageState.MC2 && mTemperature != mTemperatureMC2) {
                         mTemperature = mTemperatureMC2
                         mLiveData.setValue(NaviBarInfo(UpdateType.UPDATE_TYPE_TEMPERATURE))

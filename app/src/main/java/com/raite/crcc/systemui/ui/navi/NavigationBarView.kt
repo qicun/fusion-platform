@@ -23,11 +23,8 @@ import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
 import com.raite.crcc.systemui.common.IConfigChangedListener
 import com.raite.crcc.systemui.config.UpdateType
-import com.raite.crcc.systemui.data.type.CarriageState
 import com.raite.crcc.systemui.data.type.DisplayState
-import com.raite.crcc.systemui.data.type.SubDisplayState
 import com.raite.crcc.systemui.databinding.NavigationbarLayoutBinding
-import com.raite.crcc.systemui.utils.KeyEventUtil
 import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.getString
 import com.raite.crcc.systemui.utils.setGreyView
@@ -168,10 +165,8 @@ class NavigationBarView(
             R.id.tempDownBtn -> turnDownTemp()
             R.id.tempUpBtn -> turnUpTemp()
             R.id.airBtn -> goHVAC()
-            R.id.warnBtn -> {}
-            R.id.quesBtn -> {
-                goSettingHelp()
-            }
+            R.id.warnBtn -> goFault()
+            R.id.quesBtn -> goSettingHelp()
         }
     }
 
@@ -217,26 +212,27 @@ class NavigationBarView(
 
     private fun goHome() {
         Plog.i(TAG, "onclick goHome")
-        KeyEventUtil.backHome(mDisplayId)
+        mViewModel.goHome(mDisplayId)
     }
 
     private fun goSetting() {
         Plog.i(TAG, "onclick goSetting")
-        mViewModel.openSettingApp()
+        mViewModel.openControllerDisplay(DisplayState.Setting)
     }
 
     private fun goSettingHelp() {
         Plog.i(TAG, "onclick goSettingHelp")
-        mViewModel.openSettingHelp()
+        mViewModel.openControllerDisplay(DisplayState.Info)
     }
 
     private fun goHVAC() {
         Plog.i(TAG, "onclick goHVAC")
-        mViewModel.openHVAC()
+        mViewModel.openControllerDisplay(DisplayState.Hvac)
     }
 
-    private fun showOrHideAllMenu() {
-        Plog.i(TAG, "onclick showAllMenu")
+    private fun goFault() {
+        Plog.i(TAG, "onclick goFault")
+        mViewModel.openControllerDisplay(DisplayState.Fault)
     }
 
     override fun onConfigurationChanged(configuration: Configuration) {

@@ -31,6 +31,11 @@ object SettingsConfig {
     const val KEY_ACTION = "${PREFIX}_key_action"
 
     /**
+     * 打开设置页
+     */
+    const val ACTION_SETTING_FRAGMENT_OPEN = "${PREFIX}_action_system_fragment_setting_open"
+
+    /**
      * 打开系统页
      */
     const val ACTION_SYSTEM_FRAGMENT_OPEN = "${PREFIX}_action_system_fragment_open"
@@ -44,6 +49,11 @@ object SettingsConfig {
     const val ACTION_SYSTEM_FRAGMENT_PIS_OPEN = "${PREFIX}_action_system_fragment_pis_open"
     const val ACTION_SYSTEM_FRAGMENT_DEVICE_OPEN = "${PREFIX}_action_system_fragment_device_open"
     const val ACTION_SYSTEM_FRAGMENT_HVAC_OPEN = "${PREFIX}_action_system_fragment_hvac_open"
+
+    /**
+     * 打开故障页
+     */
+    const val ACTION_FAULT_FRAGMENT_OPEN = "${PREFIX}_action_system_fragment_fault_open"
 
     /**
      * 打开帮助页
