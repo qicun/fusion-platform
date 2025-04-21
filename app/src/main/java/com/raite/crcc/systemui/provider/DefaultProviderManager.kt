@@ -9,6 +9,9 @@ package com.raite.crcc.systemui.provider
 
 import android.content.Context
 import android.os.Bundle
+import com.raite.crcc.systemui.provider.DefaultProviderContract.KEY_CARRIAGE_TYPE
+import com.raite.crcc.systemui.provider.DefaultProviderContract.KEY_DISPLAY_TYPE
+import com.raite.crcc.systemui.provider.DefaultProviderContract.KEY_SUB_DISPLAY_TYPE
 import com.raite.crcc.systemui.utils.Plog
 
 
@@ -19,88 +22,56 @@ import com.raite.crcc.systemui.utils.Plog
  */
 object DefaultProviderManager {
 
-    const val TAG = "DisplayManager"
+    const val TAG = "DefaultProviderManager"
 
     /////////////////////////////////////////////////////////////
     //主屏显示类型
     fun setDisplayType(context: Context, type: Int) {
-        setDisplayTypeInt(
-            context,
-            DefaultProviderContract.KEY_DISPLAY_TYPE,
-            type,
-            DefaultProviderContract.METHOD_SET_DISPLAY_TYPE
-        )
+        setDisplayTypeInt(context, KEY_DISPLAY_TYPE, type)
     }
 
-    fun getDisplayType(context: Context): Int {
-        return getDisplayTypeInt(
-            context,
-            DefaultProviderContract.KEY_DISPLAY_TYPE,
-            DefaultProviderContract.METHOD_GET_DISPLAY_TYPE
-        )
-    }
+    fun getDisplayType(context: Context): Int = getDisplayTypeInt(context, KEY_DISPLAY_TYPE)
 
     /////////////////////////////////////////////////////////////
     //副屏显示类型
     fun setSubDisplayType(context: Context, type: Int) {
-        setDisplayTypeInt(
-            context,
-            DefaultProviderContract.KEY_SUB_DISPLAY_TYPE,
-            type,
-            DefaultProviderContract.METHOD_SET_SUB_DISPLAY_TYPE
-        )
+        setDisplayTypeInt(context, KEY_SUB_DISPLAY_TYPE, type)
     }
 
-    fun getSubDisplayType(context: Context): Int {
-        return getDisplayTypeInt(
-            context,
-            DefaultProviderContract.KEY_SUB_DISPLAY_TYPE,
-            DefaultProviderContract.METHOD_GET_SUB_DISPLAY_TYPE
-        )
-    }
+    fun getSubDisplayType(context: Context): Int = getDisplayTypeInt(context, KEY_SUB_DISPLAY_TYPE)
 
     /////////////////////////////////////////////////////////////
     //车厢类型
     fun setCarriageType(context: Context, type: Int) {
-        setDisplayTypeInt(
-            context,
-            DefaultProviderContract.KEY_CARRIAGE_TYPE,
-            type,
-            DefaultProviderContract.METHOD_SET_CARRIAGE_TYPE
-        )
+        setDisplayTypeInt(context, KEY_CARRIAGE_TYPE, type)
     }
 
-    fun getCarriageType(context: Context): Int {
-        return getDisplayTypeInt(
-            context,
-            DefaultProviderContract.KEY_CARRIAGE_TYPE,
-            DefaultProviderContract.METHOD_GET_CARRIAGE_TYPE
-        )
-    }
+    fun getCarriageType(context: Context) = getDisplayTypeInt(context, KEY_CARRIAGE_TYPE)
+
     /////////////////////////////////////////////////////////////
 
     private fun setDisplayTypeInt(
-        context: Context, key: String, value: Int, method :String
+        context: Context, key: String, value: Int
     ) {
-        Plog.i(TAG, "setDisplayTypeInternal key:$key value$value method$method")
+        Plog.i(TAG, "setDisplayTypeInt key:$key value$value")
         val bundle = Bundle()
         bundle.putInt(key, value)
         context.contentResolver.call(
             DefaultProviderContract.CONTENT_URI,
-            method,
+            DefaultProviderContract.getSetMethod(key),
             null,
             bundle
         )
     }
 
-    private fun getDisplayTypeInt(context: Context, key: String, method: String): Int {
+    private fun getDisplayTypeInt(context: Context, key: String): Int {
         val resultBundle = context.contentResolver.call(
             DefaultProviderContract.CONTENT_URI,
-            method,
+            DefaultProviderContract.getGetMethod(key),
             null,
             null
         )
-        Plog.i(TAG, "getDisplayTypeInt key:$key method$method resultBundle$resultBundle")
+        Plog.i(TAG, "getDisplayTypeInt key:$key resultBundle$resultBundle")
         return resultBundle?.getInt(key) ?: 0
     }
 }

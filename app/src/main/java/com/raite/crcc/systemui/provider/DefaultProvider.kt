@@ -34,41 +34,26 @@ class DefaultProvider : ContentProvider() {
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
         val cBundle = Bundle()
-        when (method) {
-            DefaultProviderContract.METHOD_GET_DISPLAY_TYPE -> {
-                cBundle.putInt(DefaultProviderContract.KEY_DISPLAY_TYPE,
-                    mSharedPreferences.getInt(DefaultProviderContract.KEY_DISPLAY_TYPE, 0)
-                )
-            }
-            DefaultProviderContract.METHOD_SET_DISPLAY_TYPE -> {
-                val type = extras?.getInt(DefaultProviderContract.KEY_DISPLAY_TYPE) ?: 0
-                mSharedPreferences.edit { putInt(DefaultProviderContract.KEY_DISPLAY_TYPE, type) }
-                context?.contentResolver?.notifyChange(DefaultProviderContract.CONTENT_URI, null)
-            }
-            DefaultProviderContract.METHOD_GET_SUB_DISPLAY_TYPE -> {
-                cBundle.putInt(DefaultProviderContract.KEY_SUB_DISPLAY_TYPE,
-                    mSharedPreferences.getInt(DefaultProviderContract.KEY_SUB_DISPLAY_TYPE, 0)
-                )
-            }
-            DefaultProviderContract.METHOD_SET_SUB_DISPLAY_TYPE -> {
-                val type = extras?.getInt(DefaultProviderContract.KEY_SUB_DISPLAY_TYPE) ?: 0
-                mSharedPreferences.edit {
-                    putInt(DefaultProviderContract.KEY_SUB_DISPLAY_TYPE, type)
-                }
-                context?.contentResolver?.notifyChange(DefaultProviderContract.CONTENT_URI, null)
-            }
-            DefaultProviderContract.METHOD_GET_CARRIAGE_TYPE -> {
-                cBundle.putInt(DefaultProviderContract.KEY_CARRIAGE_TYPE,
-                    mSharedPreferences.getInt(DefaultProviderContract.KEY_CARRIAGE_TYPE, 0)
-                )
-            }
-            DefaultProviderContract.METHOD_SET_CARRIAGE_TYPE -> {
-                val type = extras?.getInt(DefaultProviderContract.KEY_CARRIAGE_TYPE) ?: 0
-                mSharedPreferences.edit { putInt(DefaultProviderContract.KEY_CARRIAGE_TYPE, type) }
-                context?.contentResolver?.notifyChange(DefaultProviderContract.CONTENT_URI, null)
+        DefaultProviderContract.getAllKey().forEach { key ->
+            if (method == DefaultProviderContract.getGetMethod(key)) {
+                getSpKey(cBundle, key)
+            } else if (method == DefaultProviderContract.getSetMethod(key)) {
+                setSpKey(extras, key)
             }
         }
         return cBundle
+    }
+
+    private fun getSpKey(bun: Bundle, key: String) {
+        bun.putInt(key, mSharedPreferences.getInt(key, 0))
+    }
+
+    private fun setSpKey(bun: Bundle?, key: String) {
+        val type = bun?.getInt(key) ?: 0
+        mSharedPreferences.edit { putInt(key, type) }
+        context?.contentResolver?.notifyChange(
+            DefaultProviderContract.getProviderChangeUri(key), null
+        )
     }
 
     override fun query(

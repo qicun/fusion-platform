@@ -25,7 +25,10 @@ import com.raite.crcc.systemui.data.system.SystemManagerService
 import com.raite.crcc.systemui.data.type.CarriageState
 import com.raite.crcc.systemui.data.type.DisplayState
 import com.raite.crcc.systemui.data.type.SubDisplayState
-import com.raite.crcc.systemui.provider.DefaultProviderContract
+import com.raite.crcc.systemui.provider.DefaultProviderContract.KEY_CARRIAGE_TYPE
+import com.raite.crcc.systemui.provider.DefaultProviderContract.KEY_DISPLAY_TYPE
+import com.raite.crcc.systemui.provider.DefaultProviderContract.KEY_SUB_DISPLAY_TYPE
+import com.raite.crcc.systemui.provider.DefaultProviderContract.getProviderChangeUri
 import com.raite.crcc.systemui.provider.DefaultProviderManager
 import com.raite.crcc.systemui.ui.subscreen.SubNaviBarInfo
 import com.raite.crcc.systemui.utils.KeyEventUtil
@@ -49,12 +52,23 @@ class NavigationBarVM : ViewModel() {
     private var mHvacSubWindowShow = false
     private var mContext = App.mContext
 
-    private val mProviderObserver: ContentProviderObserver = ContentProviderObserver()
     private var mSelectDisplayType = DisplayType.DISPLAY_TYPE_NONE
     private var mSelectSubDisplayType = DisplayType.DISPLAY_TYPE_NONE
 
     fun getLiveData(): SingleLiveData<NaviBarInfo> = mLiveData
     fun getSubLiveData(): SingleLiveData<SubNaviBarInfo> = mSubLiveData
+
+    private val mObserverMaps = mapOf(
+        KEY_DISPLAY_TYPE to object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) = checkDisplayProvider()
+        },
+        KEY_SUB_DISPLAY_TYPE to object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) = checkSubDisplayProvider()
+        },
+        KEY_CARRIAGE_TYPE to object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) = checkCarriageProvider()
+        }
+    )
 
     fun isHvacWindowShow(): Boolean = mHvacWindowShow
 
@@ -210,16 +224,10 @@ class NavigationBarVM : ViewModel() {
         )
     }
 
-    private fun checkContentProvider() {
+    private fun checkDisplayProvider() {
         val newDisplayType = DefaultProviderManager.getDisplayType(mContext)
-        val newSubDisplayType = DefaultProviderManager.getSubDisplayType(mContext)
-        val newCarriageTypeIndex = DefaultProviderManager.getCarriageType(mContext) - 1
-        Plog.i(TAG, "checkDisplayType mSelectDisplayType:$mSelectDisplayType "
-                + "newDisplayType:$newDisplayType "
-                + "mSelectSubDisplayType:$mSelectSubDisplayType "
-                + "newSubDisplayType:$newSubDisplayType"
-                + "mCarriageSelIndex:$mCarriageSelIndex "
-                + "newCarriageTypeIndex:$newCarriageTypeIndex")
+        Plog.i(TAG, "checkDisplayProvider mSelectDisplayType:$mSelectDisplayType "
+                + "newDisplayType:$newDisplayType")
         if (mSelectDisplayType != newDisplayType) {
             mSelectDisplayType = newDisplayType
             mLiveData.setValue(
@@ -229,6 +237,12 @@ class NavigationBarVM : ViewModel() {
                 )
             )
         }
+    }
+
+    private fun checkSubDisplayProvider() {
+        val newSubDisplayType = DefaultProviderManager.getSubDisplayType(mContext)
+        Plog.i(TAG, "checkSubDisplayProvider mSelectSubDisplayType:$mSelectSubDisplayType "
+                + "newSubDisplayType:$newSubDisplayType")
         if (mSelectSubDisplayType != newSubDisplayType) {
             mSelectSubDisplayType = newSubDisplayType
             mLiveData.setValue(
@@ -238,6 +252,12 @@ class NavigationBarVM : ViewModel() {
                 )
             )
         }
+    }
+
+    private fun checkCarriageProvider() {
+        val newCarriageTypeIndex = DefaultProviderManager.getCarriageType(mContext) - 1
+        Plog.i(TAG, "checkCarriageProvider mCarriageSelIndex:$mCarriageSelIndex "
+                + "newCarriageTypeIndex:$newCarriageTypeIndex")
 
         if (mCarriageSelIndex != newCarriageTypeIndex) {
             mCarriageSelIndex = newCarriageTypeIndex
@@ -245,15 +265,12 @@ class NavigationBarVM : ViewModel() {
         }
     }
 
-    inner class ContentProviderObserver : ContentObserver(Handler(Looper.getMainLooper())) {
-        override fun onChange(selfChange: Boolean) = checkContentProvider()
-    }
-
     init{
-        mContext.contentResolver.registerContentObserver(
-            DefaultProviderContract.CONTENT_URI, false, mProviderObserver
-        )
-
+        mObserverMaps.forEach { (key, observer) ->
+            mContext.contentResolver.registerContentObserver(
+                getProviderChangeUri(key), false, observer
+            )
+        }
         viewModelScope.launch {
             launch {
                 HvacManagerService.mPassengerZoneTempRow1CarProp.propOps.read.collectLatest {
