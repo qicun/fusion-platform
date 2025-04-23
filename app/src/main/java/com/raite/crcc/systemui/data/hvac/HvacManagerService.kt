@@ -142,8 +142,8 @@ object HvacManagerService {
      */
     fun setCurrentZoneTemperature(carriage: CarriageState, temp: Float) {
         LogUtil.i(mObjectTag, "setCurrentZoneTemperature: carriage$carriage temp$temp")
+        mTempFrozen.setFrozen()
         hvacCarriageCarProp.propOps.writeToRemote(carriage)
-        zoneTempCarProp.propOps.setFrozen(true)
         zoneTempCarProp.propOps.writeToRemote(temp)
     }
 
