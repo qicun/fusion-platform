@@ -99,6 +99,7 @@ class NavigationBarView(
         initAcTempLongClick()
         updateCarriage(mViewModel.getCarriageSelect().nameRes)
         updateTemp()
+        updateSelectItemByState(DisplayState.fromTypeId(mViewModel.getDisplayTypeSelect()))
     }
 
     private fun updateCarriage(resId: Int) {

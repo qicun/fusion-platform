@@ -72,6 +72,7 @@ class SubNavigationBarView(
         for (display in mSubDisplays) {
             mRootView.findViewById<View>(display.viewId).setOnClickListener(this)
         }
+        updateSelectItemState(SubDisplayState.fromTypeId(mViewModel.getSubDisplayTypeSelect()))
     }
 
     override fun onClick(v: View) {

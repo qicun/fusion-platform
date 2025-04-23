@@ -21,7 +21,6 @@ import com.raite.crcc.systemui.config.ScreenConfig
 import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.data.hvac.HvacManagerService
 import com.raite.crcc.systemui.data.hvac.HvacManagerService.HVAC_DEFAULT_TEMP
-import com.raite.crcc.systemui.data.system.SystemManagerService
 import com.raite.crcc.systemui.data.type.CarriageState
 import com.raite.crcc.systemui.data.type.DisplayState
 import com.raite.crcc.systemui.data.type.SubDisplayState
@@ -82,7 +81,7 @@ class NavigationBarVM : ViewModel() {
     private var mTemperatureOffset = 0.5f
 
     //选中的车厢
-    private var mCarriageSelect : CarriageState = CarriageState.Unknown
+    private var mCarriageSelect : CarriageState = CarriageState.MC1
     private var mCarriageSelIndex = mCarriageSelect.typeId - 1
 
     private val mCarriageList = arrayListOf(
@@ -121,7 +120,6 @@ class NavigationBarVM : ViewModel() {
      */
     private fun setCarriage(){
         updateCarriage()
-        SystemManagerService.setCarriageSelection(mCarriageSelect)
         DefaultProviderManager.setCarriageType(mContext, mCarriageSelect.typeId)
     }
 
@@ -132,7 +130,7 @@ class NavigationBarVM : ViewModel() {
         if (mCarriageSelIndex >= 0 && mCarriageSelIndex<= mCarriageList.size - 1) {
             mCarriageSelect = mCarriageList[mCarriageSelIndex]
         } else {
-            mCarriageSelect = CarriageState.Unknown
+            mCarriageSelect = CarriageState.MC1
             mCarriageSelIndex = mCarriageSelect.typeId -1
         }
 
@@ -174,7 +172,7 @@ class NavigationBarVM : ViewModel() {
         if (mTemperature != tempCheck) {
             mTemperature = tempCheck
             mLiveData.setValue(NaviBarInfo(UpdateType.UPDATE_TYPE_TEMPERATURE))
-            HvacManagerService.setCurrentZoneTemperature(mTemperature)
+            HvacManagerService.setCurrentZoneTemperature(mCarriageSelect, mTemperature)
         }
     }
 
@@ -188,13 +186,17 @@ class NavigationBarVM : ViewModel() {
         return temp
     }
 
+    fun getDisplayTypeSelect() = mSelectDisplayType
+
+    fun getSubDisplayTypeSelect() = mSelectSubDisplayType
+
     fun getCarriageSelect() = mCarriageSelect
 
     fun getTemperature() = mTemperature
 
-    fun getTemperatureHi() = 28.0F
+    fun getTemperatureHi() = 50.0F
 
-    fun getTemperatureLow() = 14.0f
+    fun getTemperatureLow() = 0.0f
 
     fun goHome(displayId: Int) {
         KeyEventUtil.backHome(displayId)
@@ -271,10 +273,13 @@ class NavigationBarVM : ViewModel() {
                 getProviderChangeUri(key), false, observer
             )
         }
+        checkDisplayProvider()
+        checkSubDisplayProvider()
+        checkCarriageProvider()
         viewModelScope.launch {
             launch {
-                HvacManagerService.mPassengerZoneTempRow1CarProp.propOps.read.collectLatest {
-                    Plog.i(TAG,  "mPassengerZoneTempRow1CarProp collectLatest:$it")
+                HvacManagerService.passengerZoneTempRow1CarProp.propOps.read.collectLatest {
+                    Plog.i(TAG,  "passengerZoneTempRow1CarProp collectLatest:$it")
                     mTemperatureMC1 = it.value?.value ?: HVAC_DEFAULT_TEMP
                     if (mCarriageSelect == CarriageState.MC1 && mTemperature != mTemperatureMC1) {
                         mTemperature = mTemperatureMC1
@@ -284,8 +289,8 @@ class NavigationBarVM : ViewModel() {
             }
 
             launch {
-                HvacManagerService.mPassengerZoneTempRow2CarProp.propOps.read.collectLatest {
-                    Plog.i(TAG,  "mPassengerZoneTempRow2CarProp collectLatest:$it")
+                HvacManagerService.passengerZoneTempRow2CarProp.propOps.read.collectLatest {
+                    Plog.i(TAG,  "passengerZoneTempRow2CarProp collectLatest:$it")
                     mTemperatureT = it.value?.value ?: HVAC_DEFAULT_TEMP
                     if (mCarriageSelect == CarriageState.T && mTemperature != mTemperatureT) {
                         mTemperature = mTemperatureT
@@ -295,8 +300,8 @@ class NavigationBarVM : ViewModel() {
             }
 
             launch {
-                HvacManagerService.mPassengerZoneTempRow3CarProp.propOps.read.collectLatest {
-                    Plog.i(TAG,  "mPassengerZoneTempRow3CarProp collectLatest:$it")
+                HvacManagerService.passengerZoneTempRow3CarProp.propOps.read.collectLatest {
+                    Plog.i(TAG,  "passengerZoneTempRow3CarProp collectLatest:$it")
                     mTemperatureMC2 = it.value?.value ?: HVAC_DEFAULT_TEMP
                     if (mCarriageSelect == CarriageState.MC2 && mTemperature != mTemperatureMC2) {
                         mTemperature = mTemperatureMC2
