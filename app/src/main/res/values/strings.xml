@@ -162,9 +162,9 @@
     <string name="carriage_mc2_def">MC2</string>
 
     <string name="str_status_bar_temp_des">28℃</string>
-    <string name="str_status_bar_current_station_des">唐山北站</string>
+    <string name="str_status_bar_current_station_des">许各寨</string>
     <string name="str_status_bar_train_num_des">T34</string>
-    <string name="str_status_bar_next_station_des">唐山南站</string>
-    <string name="str_status_bar_terminal_des">凤凰站</string>
-    <string name="str_status_bar_use_num_des">9127</string>
+    <string name="str_status_bar_next_station_des">唐山站西</string>
+    <string name="str_status_bar_terminal_des">唐山北站</string>
+    <string name="str_status_bar_use_num_des">0927</string>
 </resources>
