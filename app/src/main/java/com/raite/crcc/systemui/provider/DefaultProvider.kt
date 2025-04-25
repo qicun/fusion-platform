@@ -14,6 +14,8 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import androidx.core.content.edit
+import com.raite.crcc.systemui.provider.DefaultProviderContract.UPDATE_GLOBAL_FOCUS_INDICATOR
+import com.raite.crcc.systemui.ui.focus.indicator.GlobalDisplayFocusIndicatorManager
 import com.raite.crcc.systemui.utils.Plog
 
 
@@ -34,6 +36,13 @@ class DefaultProvider : ContentProvider() {
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
         val cBundle = Bundle()
+
+        if (method == UPDATE_GLOBAL_FOCUS_INDICATOR) {
+            // 更新全局焦点 indicator
+            GlobalDisplayFocusIndicatorManager.updateIndicator(extras)
+            return cBundle
+        }
+
         DefaultProviderContract.getAllKey().forEach { key ->
             if (method == DefaultProviderContract.getGetMethod(key)) {
                 getSpKey(cBundle, key)
@@ -66,11 +75,12 @@ class DefaultProvider : ContentProvider() {
 
     override fun insert(uri: Uri, values: ContentValues?): Uri? = null
 
-    override fun update(uri: Uri,
-         values: ContentValues?,
-         selection: String?,
-         selectionArgs: Array<out String>?
-     ): Int = 0
+    override fun update(
+        uri: Uri,
+        values: ContentValues?,
+        selection: String?,
+        selectionArgs: Array<out String>?
+    ): Int = 0
 
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<String>?): Int = 0
 

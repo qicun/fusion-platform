@@ -18,6 +18,7 @@ import android.view.MotionEvent
 import android.view.View
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import com.raite.crcc.common.focus.FocusManager
 import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
@@ -37,8 +38,11 @@ import com.raite.crcc.systemui.utils.setRaiteOnLongClickListener
  */
 class NavigationBarView(
     @DisplayContext val mDisplayContext: Context, commandQueue: CmdQueue, displayId: Int,
-) : BaseView(), View.OnClickListener, CmdQueue.Callback,
-    IConfigChangedListener {
+) : BaseView(), View.OnClickListener, CmdQueue.Callback, IConfigChangedListener {
+
+    private val mObjectTag by lazy {
+        "${javaClass.simpleName}@${System.identityHashCode(this)}"
+    }
 
     private val TAG = "NavigationBarView"
     private var mRootView: View
@@ -77,7 +81,7 @@ class NavigationBarView(
             UpdateType.UPDATE_TYPE_TEMPERATURE -> updateTemp()
             UpdateType.UPDATE_TYPE_CARRIAGE -> resId?.let { updateCarriage(it) }
             UpdateType.UPDATE_TYPE_DISPLAY -> {
-                resId?.let{
+                resId?.let {
                     updateSelectItemByState(DisplayState.fromTypeId(it))
                 }
             }
@@ -90,6 +94,8 @@ class NavigationBarView(
         mRootView = mBind.root
         mViewModel.getLiveData().observeForever(observer)
         initView()
+
+        FocusManager.bindGlobalFocusIndicator(mRootView, displayId)
     }
 
     private fun initView() {
@@ -171,7 +177,7 @@ class NavigationBarView(
         }
     }
 
-    private fun updateSelectItemByID(selId: Int){
+    private fun updateSelectItemByID(selId: Int) {
         Plog.d(TAG, "updateSelectItemByID:$selId")
         if (tabIds.contains(selId)) {
             for (id in tabIds) {
@@ -180,7 +186,7 @@ class NavigationBarView(
         }
     }
 
-    private fun updateSelectItemByState(selDisplay: DisplayState){
+    private fun updateSelectItemByState(selDisplay: DisplayState) {
         Plog.i(TAG, "updateSelectItemByState selDisplay:$selDisplay")
         for (item in mDisplays) {
             mRootView.findViewById<View>(item.viewId).isSelected = selDisplay == item

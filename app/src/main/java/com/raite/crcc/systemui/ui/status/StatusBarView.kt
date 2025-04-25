@@ -16,6 +16,7 @@ import android.view.View
 import android.view.WindowManager
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import com.raite.crcc.common.focus.FocusManager
 import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
@@ -75,6 +76,8 @@ class StatusBarView(
         mViewModel.getSingleLiveData().observes(observer)
         mBind.tvTime.text = Dates().getTimeFormat()
         changeStatusBarSkin()
+
+        FocusManager.bindGlobalFocusIndicator(mRootView, displayId)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

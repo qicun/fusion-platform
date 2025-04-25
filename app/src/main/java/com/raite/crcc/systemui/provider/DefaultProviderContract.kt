@@ -22,21 +22,26 @@ object DefaultProviderContract {
     var CONTENT_URI: Uri = ("content://$AUTHORITY").toUri()
 
     //监听变化uri，获取key对应的变化uri
-    fun getProviderChangeUri(key: String): Uri =  Uri.withAppendedPath(CONTENT_URI, key)
+    fun getProviderChangeUri(key: String): Uri = Uri.withAppendedPath(CONTENT_URI, key)
 
     const val DEFAULT_SP_NAME: String = "rail_systemui"
 
     //主屏显示类型
     const val KEY_DISPLAY_TYPE: String = "display_type"
+
     //副屏显示类似
     const val KEY_SUB_DISPLAY_TYPE: String = "sub_display_type"
+
     //选中车厢类型
     const val KEY_CARRIAGE_TYPE: String = "carriage_type"
+
+    // 更新全局焦点 indicator
+    const val UPDATE_GLOBAL_FOCUS_INDICATOR: String = "update_global_focus_indicator"
 
     fun getAllKey() = listOf(
         KEY_DISPLAY_TYPE,
         KEY_SUB_DISPLAY_TYPE,
-        KEY_CARRIAGE_TYPE
+        KEY_CARRIAGE_TYPE,
     )
 
     fun getGetMethod(key: String): String = "get_${key}"
