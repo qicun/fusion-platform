@@ -9,6 +9,7 @@ package com.raite.crcc.systemui
 
 import android.app.Application
 import android.content.res.Configuration
+import com.raite.crcc.cluster.ui.emergency.EmergencyViewWindow
 import com.raite.crcc.systemui.utils.Tools
 import com.raite.crcc.systemui.utils.logi
 
@@ -27,6 +28,10 @@ class App : Application() {
         Tools.logScreenInfo(this)
         // 初始化--状态栏导航栏UI
         SystemUiMain.getInstance(mContext).start()
+        //紧急仪表
+        EmergencyViewWindow.run {
+            logi("preload EmergencyViewWindow")
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

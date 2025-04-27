@@ -77,6 +77,7 @@ dependencies {
     implementation(libs.appcontext)
     implementation(libs.flexbox)
     implementation(libs.crcc.common)
+    implementation(libs.crcc.cluster)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
