@@ -31,6 +31,8 @@ object GlobalDisplayFocusIndicatorManager {
     private const val EXTRA_WIDTH = "width"
     private const val EXTRA_HEIGHT = "height"
 
+    private const val INDICATOR_PADDING = 13f
+
     private val mUiHandler = Handler(Looper.getMainLooper())
 
     /**
@@ -80,7 +82,9 @@ object GlobalDisplayFocusIndicatorManager {
         val height = extras.getFloat(EXTRA_HEIGHT, 0f)
         getOrCreateDisplayFocusIndicatorManager(displayId).showAtLocation(
             true,
-            IndicatorLocation(x = x, y = y, width = width, height = height).padding(3f),
+            IndicatorLocation(x = x, y = y, width = width, height = height).padding(
+                INDICATOR_PADDING
+            ),
         )
     }
 

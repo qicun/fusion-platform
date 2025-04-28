@@ -8,12 +8,10 @@
 package com.raite.crcc.systemui.ui.focus.indicator
 
 import android.content.Context
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Paint.Style
 import android.util.AttributeSet
 import android.view.View
 import androidx.annotation.UiThread
+import com.raite.crcc.systemui.R
 
 @UiThread
 class FocusIndicatorView @JvmOverloads constructor(
@@ -23,24 +21,8 @@ class FocusIndicatorView @JvmOverloads constructor(
     defStyleRes: Int = 0,
 ) : View(context, attrs, defStyleAttr, defStyleRes) {
 
-    private val mPaint: Paint = Paint().apply {
-        this.strokeWidth = 2f
-        this.color = 0xA0223CF3.toInt()
-        this.style = Style.STROKE
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-
-        canvas.drawRoundRect(
-            0f,
-            0f,
-            width.toFloat(),
-            height.toFloat(),
-            5f,
-            5f,
-            mPaint,
-        )
+    init {
+        setBackgroundResource(R.drawable.focus_indicator_default)
     }
 
 }
