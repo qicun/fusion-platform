@@ -21,7 +21,7 @@ object GlobalDisplayFocusIndicatorManager {
 
     private const val TAG = "GlobalDisplayFocusIndicatorManager"
 
-    private const val SYSTEM_PROP_FEATURE = "raite.global_focus_indicator"
+    private const val SYSTEM_PROP_FEATURE = "persist.raite.global_focus_indicator"
     private val mSystemPropFeatureLock = Any()
     private var mSystemPropFeature: Boolean = false
 
