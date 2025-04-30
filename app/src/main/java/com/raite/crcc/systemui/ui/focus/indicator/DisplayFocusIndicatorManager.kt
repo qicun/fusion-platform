@@ -61,7 +61,7 @@ class DisplayFocusIndicatorManager(val displayId: Int) {
      */
     @UiThread
     private fun findFocusWindow(): WindowState? {
-        // TODO 从 mWindowStateMap 获取 focus window
+        // 从 mWindowStateMap 获取 focus window
         mWindowStateMap.forEach{ (_, value) ->
             if (value.focusWindow)
                 return value
@@ -75,10 +75,10 @@ class DisplayFocusIndicatorManager(val displayId: Int) {
             return
         }
         // 更新 mWindowStateMap
-        setBinderWindowState(messengerBinder, location)
+        setBinderWindowState(messengerBinder, action, location)
         // 更新 FocusWindow
-        if (action == ACTION_NEW_FOCUS_VIEW || action == ACTION_WINDOW_FOCUS_TRUE) {
-            updatefFocusWindow(messengerBinder)
+        if (action == ACTION_WINDOW_FOCUS_TRUE) {
+            updateFocusWindow(messengerBinder)
         }
 
         val focusWindow = findFocusWindow()
@@ -91,18 +91,37 @@ class DisplayFocusIndicatorManager(val displayId: Int) {
         }
     }
 
-    private fun setBinderWindowState(messengerBinder: IBinder, location: IndicatorLocation) {
-        mWindowStateMap[messengerBinder] = WindowState (
-            messengerBinder = messengerBinder,
-            focusWindow = false,
-            focusView = location,
-        )
-    }
-
-    private fun updatefFocusWindow(messengerBinder: IBinder) {
+    private fun updateFocusWindow(messengerBinder: IBinder) {
         mWindowStateMap.forEach{ (key, value) ->
             value.focusWindow = key == messengerBinder
         }
+    }
+
+    private fun setBinderWindowState(
+        messengerBinder: IBinder, action: Int, location: IndicatorLocation,
+    ) {
+        val state = getOrCreateBinderWindowState(messengerBinder, action, location)
+        state.focusView = location
+        when (action) {
+            ACTION_WINDOW_FOCUS_TRUE -> {
+                state.focusWindow = true
+            }
+            ACTION_WINDOW_FOCUS_FALSE -> {
+                state.focusWindow = false
+            }
+        }
+        mWindowStateMap[messengerBinder] = state
+    }
+
+    private fun getOrCreateBinderWindowState(
+        messengerBinder: IBinder, action: Int, location: IndicatorLocation,
+    ): WindowState {
+        val windowState = mWindowStateMap.getOrPut(messengerBinder) { WindowState (
+            messengerBinder = messengerBinder,
+            focusWindow = action == ACTION_WINDOW_FOCUS_TRUE,
+            focusView = location,
+        ) }
+        return windowState
     }
 
     /**

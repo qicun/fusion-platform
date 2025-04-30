@@ -89,7 +89,7 @@ object GlobalDisplayFocusIndicatorManager {
         getOrCreateDisplayFocusIndicatorManager(displayId).handleAction(
             messengerBinder = messengerBinder,
             action = focusAction,
-            IndicatorLocation(x = x, y = y, width = width, height = height)
+            IndicatorLocation(x = x, y = y, width = width, height = height),
         )
     }
 
