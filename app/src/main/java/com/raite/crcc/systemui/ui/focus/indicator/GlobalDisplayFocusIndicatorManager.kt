@@ -80,12 +80,20 @@ object GlobalDisplayFocusIndicatorManager {
         val y = extras.getFloat(EXTRA_Y, 0f)
         val width = extras.getFloat(EXTRA_WIDTH, 0f)
         val height = extras.getFloat(EXTRA_HEIGHT, 0f)
-        getOrCreateDisplayFocusIndicatorManager(displayId).showAtLocation(
-            true,
+
+        getOrCreateDisplayFocusIndicatorManager(displayId).handleAction(
+            messengerBinder = null,
+            action = null,
             IndicatorLocation(x = x, y = y, width = width, height = height).padding(
                 INDICATOR_PADDING
-            ),
+            )
         )
+//        getOrCreateDisplayFocusIndicatorManager(displayId).showAtLocation(
+//            true,
+//            IndicatorLocation(x = x, y = y, width = width, height = height).padding(
+//                INDICATOR_PADDING
+//            ),
+//        )
     }
 
     private fun registerSystemPropChangedCallback() {

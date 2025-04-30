@@ -73,7 +73,13 @@ class FocusIndicatorLayout @JvmOverloads constructor(
         mIndicatorLocationAnimateStart = mIndicatorLocationCurrent
         mIndicatorLocationAnimateEnd = location
 
-        if (animate && mIndicatorLocationAnimateStart != null) {
+        if (animate && mIndicatorLocationAnimateStart != null
+            // TODO
+            && mIndicatorLocationAnimateStart?.width != 0f
+        ) {
+            // TODO 第一次显示 focus indicator 时不使用动画
+            // if (width == 0 || height == 0) 时，
+            // 从看得见的矩形框到消失，或者从消失到看得见的矩形框时，不执行动画
             mProgressAnimator.start()
         } else {
             mProgressAnimator.end()

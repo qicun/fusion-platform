@@ -11,6 +11,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
+import android.os.IBinder
 import android.view.Gravity
 import android.view.WindowManager
 import androidx.annotation.UiThread
@@ -35,11 +36,46 @@ class DisplayFocusIndicatorManager(val displayId: Int) {
     private val mFocusIndicatorLayout: FocusIndicatorLayout
 
     /**
+     * 记录该 display 上的全部 window
+     * mWindowStateMap 中至多只有一个 focus window
+     */
+    private val mWindowStateMap = mutableMapOf<IBinder, WindowState>()
+
+    /**
+     * 找到该 display 上的 focus window
+     */
+    @UiThread
+    private fun findFocusWindow(): WindowState? {
+        // TODO 从 mWindowStateMap 获取 focus window
+        return null
+    }
+
+    @UiThread
+    fun handleAction(messengerBinder: IBinder?, action: Int?, location: IndicatorLocation?) {
+        // 更新 mWindowStateMap
+//        when (action) {
+//            -> {}
+//            else -> {}
+//        }
+
+        val focusWindow = findFocusWindow()
+        if (focusWindow == null) {
+            // 没有 focus window, 不显示 focus indicator
+            // TODO
+            showAtLocation(animate = false, location = IndicatorLocation())
+        } else {
+            // 显示 focus indicator
+            showAtLocation(animate = true, location = focusWindow.focusView)
+        }
+    }
+
+    /**
      * 将焦点指示器显示到指定位置
      *
      * @param animate 是否使用动画
      * @param location 目标位置
      */
+    @UiThread
     fun showAtLocation(animate: Boolean, location: IndicatorLocation) {
         mFocusIndicatorLayout.showAtLocation(animate = animate, location = location)
     }
