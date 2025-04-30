@@ -31,6 +31,21 @@ class DisplayFocusIndicatorManager(val displayId: Int) {
          */
         private const val WINDOW_TYPE = 2015
 
+        private const val NO_PADDING = 0f
+
+        private const val INDICATOR_PADDING = 13f
+
+        // 一个非空的 view 获取到了 focus. view tree global focus 报告的 newFocus 是一个非空 view
+        private const val ACTION_NEW_FOCUS_VIEW = 1
+
+        // view tree global focus change 报告的 newFocus 是 null view
+        private const val ACTION_NEW_FOCUS_VIEW_NULL = 2
+
+        // window focus 报告 hasFocus 为 true
+        private const val ACTION_WINDOW_FOCUS_TRUE = 3
+
+        // window focus 报告 hasFocus 为 false
+        private const val ACTION_WINDOW_FOCUS_FALSE = 4
     }
 
     private val mFocusIndicatorLayout: FocusIndicatorLayout
@@ -47,25 +62,46 @@ class DisplayFocusIndicatorManager(val displayId: Int) {
     @UiThread
     private fun findFocusWindow(): WindowState? {
         // TODO 从 mWindowStateMap 获取 focus window
+        mWindowStateMap.forEach{ (_, value) ->
+            if (value.focusWindow)
+                return value
+        }
         return null
     }
 
     @UiThread
-    fun handleAction(messengerBinder: IBinder?, action: Int?, location: IndicatorLocation?) {
+    fun handleAction(messengerBinder: IBinder?, action: Int, location: IndicatorLocation) {
+        if (messengerBinder == null) {
+            return
+        }
         // 更新 mWindowStateMap
-//        when (action) {
-//            -> {}
-//            else -> {}
-//        }
+        setBinderWindowState(messengerBinder, location)
+        // 更新 FocusWindow
+        if (action == ACTION_NEW_FOCUS_VIEW || action == ACTION_WINDOW_FOCUS_TRUE) {
+            updatefFocusWindow(messengerBinder)
+        }
 
         val focusWindow = findFocusWindow()
         if (focusWindow == null) {
             // 没有 focus window, 不显示 focus indicator
-            // TODO
             showAtLocation(animate = false, location = IndicatorLocation())
         } else {
             // 显示 focus indicator
             showAtLocation(animate = true, location = focusWindow.focusView)
+        }
+    }
+
+    private fun setBinderWindowState(messengerBinder: IBinder, location: IndicatorLocation) {
+        mWindowStateMap[messengerBinder] = WindowState (
+            messengerBinder = messengerBinder,
+            focusWindow = false,
+            focusView = location,
+        )
+    }
+
+    private fun updatefFocusWindow(messengerBinder: IBinder) {
+        mWindowStateMap.forEach{ (key, value) ->
+            value.focusWindow = key == messengerBinder
         }
     }
 
@@ -77,7 +113,15 @@ class DisplayFocusIndicatorManager(val displayId: Int) {
      */
     @UiThread
     fun showAtLocation(animate: Boolean, location: IndicatorLocation) {
-        mFocusIndicatorLayout.showAtLocation(animate = animate, location = location)
+        val padding = if (location.width == 0f || location.height == 0f) {
+            NO_PADDING
+        } else {
+            INDICATOR_PADDING
+        }
+        mFocusIndicatorLayout.showAtLocation(
+            animate = animate,
+            location = location.padding(padding),
+        )
     }
 
     init {

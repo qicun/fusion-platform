@@ -77,7 +77,7 @@ class StatusBarView(
         mBind.tvTime.text = Dates().getTimeFormat()
         changeStatusBarSkin()
 
-        FocusManager.bindGlobalFocusIndicator(mRootView, displayId)
+        FocusManager.bindGlobalFocusIndicator(mRootView)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

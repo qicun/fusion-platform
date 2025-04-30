@@ -95,7 +95,7 @@ class NavigationBarView(
         mViewModel.getLiveData().observeForever(observer)
         initView()
 
-        FocusManager.bindGlobalFocusIndicator(mRootView, displayId)
+        FocusManager.bindGlobalFocusIndicator(mRootView)
     }
 
     private fun initView() {

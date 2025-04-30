@@ -21,17 +21,17 @@ object GlobalDisplayFocusIndicatorManager {
 
     private const val TAG = "GlobalDisplayFocusIndicatorManager"
 
-    private const val SYSTEM_PROP_FEATURE = "persist.raite.global_focus_indicator"
+    private const val SYSTEM_PROP_FEATURE = "persist.debug.global_focus_indicator"
     private val mSystemPropFeatureLock = Any()
     private var mSystemPropFeature: Boolean = false
 
+    private const val EXTRA_MESSENGER_BINDER = "messenger_binder"
+    private const val EXTRA_ACTION = "action"
     private const val EXTRA_DISPLAY_ID = "display_id"
     private const val EXTRA_X = "x"
     private const val EXTRA_Y = "y"
     private const val EXTRA_WIDTH = "width"
     private const val EXTRA_HEIGHT = "height"
-
-    private const val INDICATOR_PADDING = 13f
 
     private val mUiHandler = Handler(Looper.getMainLooper())
 
@@ -75,25 +75,22 @@ object GlobalDisplayFocusIndicatorManager {
             return
         }
 
+        val messengerBinder = extras.getBinder(EXTRA_MESSENGER_BINDER)
+        val focusAction = extras.getInt(EXTRA_ACTION, 0)
         val displayId = extras.getInt(EXTRA_DISPLAY_ID, 0)
         val x = extras.getFloat(EXTRA_X, 0f)
         val y = extras.getFloat(EXTRA_Y, 0f)
         val width = extras.getFloat(EXTRA_WIDTH, 0f)
         val height = extras.getFloat(EXTRA_HEIGHT, 0f)
 
+        LogUtil.i(TAG, "updateIndicatorInternal binder:$messengerBinder action:$focusAction" +
+                " displayId:$displayId x:$x y:$y width:$width height$height")
+
         getOrCreateDisplayFocusIndicatorManager(displayId).handleAction(
-            messengerBinder = null,
-            action = null,
-            IndicatorLocation(x = x, y = y, width = width, height = height).padding(
-                INDICATOR_PADDING
-            )
+            messengerBinder = messengerBinder,
+            action = focusAction,
+            IndicatorLocation(x = x, y = y, width = width, height = height)
         )
-//        getOrCreateDisplayFocusIndicatorManager(displayId).showAtLocation(
-//            true,
-//            IndicatorLocation(x = x, y = y, width = width, height = height).padding(
-//                INDICATOR_PADDING
-//            ),
-//        )
     }
 
     private fun registerSystemPropChangedCallback() {
