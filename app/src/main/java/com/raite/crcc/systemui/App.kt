@@ -25,6 +25,11 @@ class App : Application() {
         super.onCreate()
         logi("SystemUIApplication onCreate")
         mContext = this
+
+        BuildInfo.run {
+            // ignore
+        }
+
         Tools.logScreenInfo(this)
         // 初始化--状态栏导航栏UI
         SystemUiMain.getInstance(mContext).start()
