@@ -12,12 +12,15 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.os.Handler
+import android.os.Looper
 import android.view.Display
 import android.view.Gravity
 import android.view.WindowManager
 import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.config.ScreenConfig
+import com.raite.crcc.systemui.ui.focus.indicator.GlobalDisplayFocusIndicatorManager
 import com.raite.crcc.systemui.ui.navi.NavigationBarView
 import com.raite.crcc.systemui.ui.status.StatusBarView
 import com.raite.crcc.systemui.utils.DisplayWindowManager
@@ -42,6 +45,7 @@ class HostScreenManager(
     private var mNavibar: NavigationBarView? = null
     private val TAG = "HostScreenManager"
     private var mWindowAdded = false
+    private val mUiHandler = Handler(Looper.getMainLooper())
 
     fun visible() = mWindowAdded
 
@@ -81,9 +85,9 @@ class HostScreenManager(
         Plog.i(TAG, "init-Host-NavigationBar")
         mNavigationBarParams.title = getString(R.string.navigationbar_title)
         mNavigationBarParams.flags = mNavigationBarParams.flags or
-                (WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                        or WindowManager.LayoutParams.FLAG_SPLIT_TOUCH
+                (WindowManager.LayoutParams.FLAG_SPLIT_TOUCH
                         or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+                        or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                         or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH)
         mNavigationBarParams.format = PixelFormat.TRANSPARENT
         // WindowManager.LayoutParams.TYPE_NAVIGATION_BAR = 2019;
@@ -97,6 +101,40 @@ class HostScreenManager(
         runCatching {
             mDisplayWindowManager.addView(mNavibar?.getRootView(), mNavigationBarParams)
             mWindowAdded = true
+        }
+    }
+
+    fun updateHostNavigationBar(focusable: Boolean, requestFocus:Boolean) {
+        Plog.i(TAG, "updateHostNavigationBar update-Host-NavigationBar")
+        val params = mNavibar?.getRootView()?.layoutParams as WindowManager.LayoutParams
+        val flagToFocusable = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+        if (focusable) {
+            if( (params.flags and flagToFocusable) == 0){
+                return
+            }
+        } else {
+            if( (params.flags and flagToFocusable) != 0){
+                return
+            }
+        }
+        runCatching {
+            if (focusable) {
+                Plog.i(TAG, "updateHostNavigationBar requestFocus")
+                params.flags = params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv()
+                mDisplayWindowManager.updateViewLayout(mNavibar?.getRootView(), params)
+                mNavibar?.getHomeView()?.isFocusable = true
+                if (requestFocus) {
+                    mNavibar?.getHomeView()?.requestFocus()
+                    GlobalDisplayFocusIndicatorManager.sendMessenger(Display.DEFAULT_DISPLAY, 2)
+                }
+
+            } else {
+                Plog.i(TAG, "updateHostNavigationBar clearFocus")
+                params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                mDisplayWindowManager.updateViewLayout(mNavibar?.getRootView(), params)
+                mNavibar?.getHomeView()?.isFocusable = false
+                GlobalDisplayFocusIndicatorManager.sendMessenger(Display.DEFAULT_DISPLAY, 1)
+            }
         }
     }
 }

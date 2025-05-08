@@ -34,6 +34,9 @@ object DisplayType {
     /** 控制屏 -信息 */
     const val DISPLAY_TYPE_INFO = 105
 
+    /** 控制屏 -系统- 导航栏没对应按钮 */
+    const val DISPLAY_TYPE_SYSTEM = 106
+
     /** 监控屏 - 其他页面（不在底部高亮图片显示页） */
     const val SUB_DISPLAY_TYPE_OTHER  = 200
     /** 监控屏 -监控 */

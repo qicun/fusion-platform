@@ -13,6 +13,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -23,9 +24,11 @@ import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
 import com.raite.crcc.systemui.common.IConfigChangedListener
+import com.raite.crcc.systemui.config.DisplayType.DISPLAY_TYPE_NONE
 import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.data.type.DisplayState
 import com.raite.crcc.systemui.databinding.NavigationbarLayoutBinding
+import com.raite.crcc.systemui.ui.subscreen.ScreenController
 import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.getString
 import com.raite.crcc.systemui.utils.setGreyView
@@ -38,7 +41,8 @@ import com.raite.crcc.systemui.utils.setRaiteOnLongClickListener
  */
 class NavigationBarView(
     @DisplayContext val mDisplayContext: Context, commandQueue: CmdQueue, displayId: Int,
-) : BaseView(), View.OnClickListener, CmdQueue.Callback, IConfigChangedListener {
+) : BaseView(), View.OnClickListener, CmdQueue.Callback, IConfigChangedListener,
+    View.OnKeyListener{
 
     private val mObjectTag by lazy {
         "${javaClass.simpleName}@${System.identityHashCode(this)}"
@@ -75,6 +79,8 @@ class NavigationBarView(
 
     fun getRootView(): View = mRootView
 
+    fun getHomeView(): View = mRootView.findViewById(R.id.homeBtn)
+
     private var observer = Observer { (type, resId, value, boolValue): NaviBarInfo ->
         Plog.i(TAG, "type = $type,resId = $resId,value = $value；boolValue = $boolValue")
         when (type) {
@@ -95,17 +101,27 @@ class NavigationBarView(
         mViewModel.getLiveData().observeForever(observer)
         initView()
 
-        FocusManager.bindGlobalFocusIndicator(mRootView)
+        FocusManager.bindGlobalFocusIndicator(mRootView, null, DISPLAY_TYPE_NONE)
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun initView() {
         for (id in ids) {
             mRootView.findViewById<View>(id).setOnClickListener(this)
+            mRootView.findViewById<View>(id).setOnKeyListener(this)
         }
         initAcTempLongClick()
         updateCarriage(mViewModel.getCarriageSelect().nameRes)
         updateTemp()
         updateSelectItemByState(DisplayState.fromTypeId(mViewModel.getDisplayTypeSelect()))
+        mRootView.setOnTouchListener{_, motionEvent ->
+            when (motionEvent.action) {
+                MotionEvent.ACTION_OUTSIDE ->
+                    ScreenController.updateDisplayNaviFocus(false, false)
+            }
+            Plog.i(TAG, "onclick setOnTouchListener motionEvent:$motionEvent")
+            false
+        }
     }
 
     private fun updateCarriage(resId: Int) {
@@ -164,6 +180,7 @@ class NavigationBarView(
 
     override fun onClick(v: View) {
         updateSelectItemByID(v.id)
+        ScreenController.updateDisplayNaviFocus(true, false)
         when (v.id) {
             R.id.homeBtn -> goHome()
             R.id.setBtn -> goSetting()
@@ -244,4 +261,14 @@ class NavigationBarView(
 
     override fun onConfigurationChanged(configuration: Configuration) {
     }
+
+    override fun onKey(view: View?, keyCode: Int, event : KeyEvent?): Boolean {
+        Plog.i(TAG, "onclick onKey keyCode:$keyCode event:$event")
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP && event?.action == KeyEvent.ACTION_UP) {
+            ScreenController.updateDisplayNaviFocus(false, false)
+        }
+        return false
+    }
+
+
 }

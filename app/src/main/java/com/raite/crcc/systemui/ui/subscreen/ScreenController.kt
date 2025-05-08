@@ -115,4 +115,9 @@ object ScreenController {
             mSubScreenManager?.initSubNavigationBar()
         }
     }
+
+    fun updateDisplayNaviFocus(focusable: Boolean, requestFocus:Boolean) {
+        Plog.w(TAG, "updateDisplayNaviFocus focusable:$focusable requestFocus:$requestFocus")
+        mHostScreenManager?.updateHostNavigationBar(focusable, requestFocus)
+    }
 }

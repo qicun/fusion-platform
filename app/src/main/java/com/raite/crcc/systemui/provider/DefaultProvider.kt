@@ -15,6 +15,7 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.core.content.edit
 import com.raite.crcc.systemui.provider.DefaultProviderContract.UPDATE_GLOBAL_FOCUS_INDICATOR
+import com.raite.crcc.systemui.provider.DefaultProviderContract.UPDATE_GLOBAL_FOCUS_KEY_CODE
 import com.raite.crcc.systemui.ui.focus.indicator.GlobalDisplayFocusIndicatorManager
 import com.raite.crcc.systemui.utils.Plog
 
@@ -40,6 +41,12 @@ class DefaultProvider : ContentProvider() {
         if (method == UPDATE_GLOBAL_FOCUS_INDICATOR) {
             // 更新全局焦点 indicator
             GlobalDisplayFocusIndicatorManager.updateIndicator(extras)
+            return cBundle
+        }
+
+        if (method == UPDATE_GLOBAL_FOCUS_KEY_CODE) {
+            // 更新应用按键
+            GlobalDisplayFocusIndicatorManager.updateAppKeyCode(extras)
             return cBundle
         }
 

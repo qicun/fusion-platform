@@ -38,6 +38,9 @@ object DefaultProviderContract {
     // 更新全局焦点 indicator
     const val UPDATE_GLOBAL_FOCUS_INDICATOR: String = "update_global_focus_indicator"
 
+    // 更新全局按键
+    const val UPDATE_GLOBAL_FOCUS_KEY_CODE: String = "update_global_focus_key_code"
+
     fun getAllKey() = listOf(
         KEY_DISPLAY_TYPE,
         KEY_SUB_DISPLAY_TYPE,
