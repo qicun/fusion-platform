@@ -50,7 +50,7 @@ class DefaultProvider : ContentProvider() {
             return cBundle
         }
 
-        DefaultProviderContract.getAllKey().forEach { key ->
+        DefaultProviderContract.getAllIntKey().forEach { key ->
             if (method == DefaultProviderContract.getGetMethod(key)) {
                 getSpKey(cBundle, key)
             } else if (method == DefaultProviderContract.getSetMethod(key)) {

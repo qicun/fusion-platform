@@ -21,19 +21,22 @@ object DefaultProviderContract {
     const val AUTHORITY: String = "com.raite.crcc.systemui.defaultprovider"
     var CONTENT_URI: Uri = ("content://$AUTHORITY").toUri()
 
-    //监听变化uri，获取key对应的变化uri
+    // 监听变化uri，获取key对应的变化uri
     fun getProviderChangeUri(key: String): Uri = Uri.withAppendedPath(CONTENT_URI, key)
 
     const val DEFAULT_SP_NAME: String = "rail_systemui"
 
-    //主屏显示类型
+    // 主屏显示类型
     const val KEY_DISPLAY_TYPE: String = "display_type"
 
-    //副屏显示类似
+    // 副屏显示类似
     const val KEY_SUB_DISPLAY_TYPE: String = "sub_display_type"
 
-    //选中车厢类型
+    // 空调-选中车厢类型
     const val KEY_CARRIAGE_TYPE: String = "carriage_type"
+
+    // 控制屏选中的车厢头信息
+    const val KEY_CRCC_CARRIAGE_HEAD_TYPE: String = "crcc_carriage_head_type"
 
     // 更新全局焦点 indicator
     const val UPDATE_GLOBAL_FOCUS_INDICATOR: String = "update_global_focus_indicator"
@@ -41,10 +44,11 @@ object DefaultProviderContract {
     // 更新全局按键
     const val UPDATE_GLOBAL_FOCUS_KEY_CODE: String = "update_global_focus_key_code"
 
-    fun getAllKey() = listOf(
+    fun getAllIntKey() = listOf(
         KEY_DISPLAY_TYPE,
         KEY_SUB_DISPLAY_TYPE,
         KEY_CARRIAGE_TYPE,
+        KEY_CRCC_CARRIAGE_HEAD_TYPE,
     )
 
     fun getGetMethod(key: String): String = "get_${key}"
