@@ -10,6 +10,8 @@ package com.raite.crcc.systemui
 import android.app.Application
 import android.content.res.Configuration
 import com.raite.crcc.cluster.ui.emergency.EmergencyViewWindow
+import com.raite.crcc.common.data.type.SwitchState
+import com.raite.crcc.systemui.data.network.NetworkManagerService
 import com.raite.crcc.systemui.utils.Tools
 import com.raite.crcc.systemui.utils.logi
 
@@ -37,6 +39,8 @@ class App : Application() {
         EmergencyViewWindow.run {
             logi("preload EmergencyViewWindow")
         }
+        //暂时设置网络配置完成
+        NetworkManagerService.setNetworkConfigComplete(SwitchState.On)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
