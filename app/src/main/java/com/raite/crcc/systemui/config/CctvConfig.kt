@@ -19,7 +19,7 @@ object CctvConfig {
     const val CCTV_PACKAGE_NAME = "com.raite.crcc.cctv"
     // class name
     const val CCTV_USE_LOGIN_CLASS_NAME = "com.raite.crcc.cctv.ui.login.LoginActivity"
-    const val CCTV_CAMERA_CLASS_NAME = "com.raite.crcc.cctv.ui.MainActivity"
+    const val CCTV_CAMERA_CLASS_NAME = "com.raite.crcc.cctv.ui.main.MainActivity"
     const val CCTV_360_CLASS_NAME = "com.raite.crcc.cctv.ui.panorama.PanoramaActivity"
     const val CCTV_VIDEO_CLASS_NAME = "com.raite.crcc.cctv.ui.video.VideoActivity"
     const val CCTV_DISK_CLASS_NAME = "com.raite.crcc.cctv.ui.device.DeviceActivity"
