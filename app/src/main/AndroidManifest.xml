@@ -262,6 +262,10 @@
             android:name="android.car"
             android:required="false" />
 
+        <uses-library
+            android:name="raite.car"
+            android:required="false" />
+
         <provider
             android:name=".provider.DefaultProvider"
             android:authorities="com.raite.crcc.systemui.defaultprovider"

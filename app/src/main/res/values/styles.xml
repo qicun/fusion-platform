@@ -12,6 +12,12 @@
         <item name="android:gravity">center</item>
     </style>
 
+    <style name="systemui_content_textview_define_30_white">
+        <item name="android:textSize">30sp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:gravity">center</item>
+    </style>
+
     <style name="systemui_content_textview_define_30">
         <item name="android:textSize">30sp</item>
         <item name="android:textColor">@color/content_normal_white</item>

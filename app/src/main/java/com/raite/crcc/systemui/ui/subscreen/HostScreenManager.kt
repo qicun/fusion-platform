@@ -86,6 +86,7 @@ class HostScreenManager(
         mNavigationBarParams.title = getString(R.string.navigationbar_title)
         mNavigationBarParams.flags = mNavigationBarParams.flags or
                 (WindowManager.LayoutParams.FLAG_SPLIT_TOUCH
+                        or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
                         or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                         or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH)

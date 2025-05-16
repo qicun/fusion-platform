@@ -172,3 +172,11 @@ afterEvaluate {
         dependsOn("raiteCiDebug", "raiteCiRelease")
     }
 }
+
+tasks.withType(JavaCompile::class.java) {
+    options.compilerArgs.apply {
+        add("-Xbootclasspath/p:/libs/framework.jar")
+        add("-Xlint:unchecked")
+        add("-Xlint:deprecation")
+    }
+}

@@ -65,6 +65,7 @@ android {
 
 dependencies {
     compileOnly(files("libs/android.car.jar"))
+    compileOnly(files("libs/raite.car.jar"))
     compileOnly(files("libs/framework.jar"))
     compileOnly(files("libs/android.hardware.automotive.vehicle-V2.0-java.jar"))
     implementation(libs.androidx.core.ktx)
