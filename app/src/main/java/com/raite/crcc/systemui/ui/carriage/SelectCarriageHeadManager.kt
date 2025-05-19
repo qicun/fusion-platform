@@ -158,7 +158,9 @@ object SelectCarriageHeadManager {
                             CarriageHeadManager.setCarriageHead(
                                 localSaveMainCab.value
                             )
-                            hideDialog()
+                            mainHandler.post{
+                                hideDialog()
+                            }
                         }
                     }
                 }
