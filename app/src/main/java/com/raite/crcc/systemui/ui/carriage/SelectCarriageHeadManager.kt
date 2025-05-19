@@ -22,6 +22,7 @@ import com.raite.crcc.common.util.appContext
 import com.raite.crcc.common.util.customScope
 import com.raite.crcc.common.util.defaultLog
 import io.github.idonans.appcontext.AppContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -138,8 +139,19 @@ object SelectCarriageHeadManager {
         }
         mCustomScope.launch {
             launch {
-                CarriageHeadManager.carriageHead.debounce(100L).collectLatest {
+                CarriageHeadManager.carriageHead.debounce(200L).collectLatest {
                     LogUtil.i(mObjectTag, "carriageHead:$it")
+                    if (isValidCab(it)){
+                        if (mCarriageNetworkConfigService.getNetworkManager() == null) {
+                            LogUtil.i(mObjectTag, "carriageHead delay 200")
+                            delay(200L)
+                        }
+                        if (mCarriageNetworkConfigService.getNetworkManager() == null) {
+                            LogUtil.i(mObjectTag, "carriageHead delay 500")
+                            mCarriageNetworkConfigService.initManager()
+                            delay(500L)
+                        }
+                    }
                     setLocalSaveMainCab(it)
                 }
             }
