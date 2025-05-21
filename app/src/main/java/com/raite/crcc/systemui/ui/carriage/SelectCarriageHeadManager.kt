@@ -10,7 +10,6 @@ import android.view.WindowInsetsController
 import android.view.WindowManager
 import com.raite.crcc.common.data.network.CarriageNetworkConfigRepository
 import com.raite.crcc.common.data.network.CarriageNetworkConfigService
-import com.raite.crcc.common.data.network.CarriageNetworkConfigService.Companion.NETWORK_CLUSTER_ID
 import com.raite.crcc.common.data.network.CarriageNetworkConfigService.Companion.NETWORK_CONTROL_ID
 import com.raite.crcc.common.data.network.NetworkManagerService
 import com.raite.crcc.common.data.provider.CarriageHeadManager
@@ -22,12 +21,10 @@ import com.raite.crcc.common.util.appContext
 import com.raite.crcc.common.util.customScope
 import com.raite.crcc.common.util.defaultLog
 import io.github.idonans.appcontext.AppContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 
 object SelectCarriageHeadManager {
@@ -139,20 +136,16 @@ object SelectCarriageHeadManager {
         }
         mCustomScope.launch {
             launch {
-                CarriageHeadManager.carriageHead.debounce(200L).collectLatest {
-                    LogUtil.i(mObjectTag, "carriageHead:$it")
-                    if (isValidCab(it)){
-                        if (mCarriageNetworkConfigService.getNetworkManager() == null) {
-                            LogUtil.i(mObjectTag, "carriageHead delay 200")
-                            delay(200L)
-                        }
-                        if (mCarriageNetworkConfigService.getNetworkManager() == null) {
-                            LogUtil.i(mObjectTag, "carriageHead delay 500")
-                            mCarriageNetworkConfigService.initManager()
-                            delay(500L)
-                        }
+                combine(
+                    mCarriageNetworkConfigService.networkManager,
+                    CarriageHeadManager.carriageHead,
+                ) { manager, cab ->
+                    Pair(manager, cab)
+                }.collectLatest {
+                    LogUtil.i(mObjectTag, "networkManager carriageHead:$it")
+                    if (it.first != null){
+                        setLocalSaveMainCab(it.second)
                     }
-                    setLocalSaveMainCab(it)
                 }
             }
             launch {
