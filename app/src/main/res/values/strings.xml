@@ -166,7 +166,6 @@
     <string name="str_status_bar_train_num_des">T34</string>
     <string name="str_status_bar_next_station_des">唐山站西</string>
     <string name="str_status_bar_terminal_des">唐山北站</string>
-    <string name="str_status_bar_use_num_des">0927</string>
 
     <string name="str_select_carriage_head_title">请选择驾驶室位置</string>
     <string name="str_select_carriage_head_des">选择驾驶室位置后，将重新启动系统完成初始化配置</string>

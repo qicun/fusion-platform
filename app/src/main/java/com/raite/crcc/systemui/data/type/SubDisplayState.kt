@@ -7,7 +7,6 @@
 
 package com.raite.crcc.systemui.data.type
 
-import androidx.annotation.StringRes
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.config.CctvConfig
 import com.raite.crcc.systemui.config.DisplayType

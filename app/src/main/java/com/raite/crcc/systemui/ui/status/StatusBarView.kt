@@ -22,12 +22,14 @@ import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
 import com.raite.crcc.systemui.common.IConfigChangedListener
 import com.raite.crcc.systemui.config.UpdateType
+import com.raite.crcc.systemui.config.UserConfig
 import com.raite.crcc.systemui.databinding.StatusbarLayoutBinding
 import com.raite.crcc.systemui.utils.Dates
 import com.raite.crcc.systemui.utils.DisplayWindowManager
 import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.UiUtil.setRaiteBackgroundColor
 import com.raite.crcc.systemui.utils.UiUtil.setRaiteTextColor
+import com.raite.crcc.systemui.utils.getGlobalString
 import com.raite.crcc.systemui.utils.getString
 import com.raite.crcc.systemui.utils.loge
 import org.greenrobot.eventbus.EventBus
@@ -59,7 +61,9 @@ class StatusBarView(
         Observer { (updateType, resId, time, v1, v2, v3, v4): StatusBarInfo ->
             Plog.i(TAG, "updateType = $updateType,resid = $resId,v1 = $v1；max = $v2；current = $v3")
             when (updateType) {
-                UpdateType.UPDATE_TYPE_USE_LOGIN -> updateUseInfo(v1)
+                UpdateType.UPDATE_TYPE_USE_LOGIN,
+                UpdateType.UPDATE_TYPE_USE_NAME,
+                UpdateType.UPDATE_TYPE_USE_LEVEL -> updateUseInfo(v1)
                 UpdateType.UPDATE_TYPE_TIME -> updateTimeUi(time)
             }
         }
@@ -110,11 +114,9 @@ class StatusBarView(
 
     private fun updateUseInfo(isLogin: Boolean) {
         if (isLogin) {
-            mBind.tvUserName.text = getString(R.string.str_status_bar_use_num_des)
-            mBind.ivAvatar.setImageResource(R.drawable.icon_user_head)
+            mBind.tvUserName.text = mDisplayContext.getGlobalString(UserConfig.SETTINGS_USER_NAME)
         } else {
             mBind.tvUserName.text = getString(R.string.str_status_bar_use_no_login)
-            mBind.ivAvatar.setImageResource(R.drawable.icon_user)
         }
     }
 

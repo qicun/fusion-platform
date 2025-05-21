@@ -18,7 +18,6 @@ object CctvConfig {
     // package name
     const val CCTV_PACKAGE_NAME = "com.raite.crcc.cctv"
     // class name
-    const val CCTV_USE_LOGIN_CLASS_NAME = "com.raite.crcc.cctv.ui.login.LoginActivity"
     const val CCTV_CAMERA_CLASS_NAME = "com.raite.crcc.cctv.ui.main.MainActivity"
     const val CCTV_360_CLASS_NAME = "com.raite.crcc.cctv.ui.panorama.PanoramaActivity"
     const val CCTV_VIDEO_CLASS_NAME = "com.raite.crcc.cctv.ui.video.VideoActivity"
@@ -28,5 +27,5 @@ object CctvConfig {
     // service class name
     const val CCTV_SERVICE_CLASS_NAME = "com.raite.crcc.cctv.service.CctvHmiService"
     const val CCTV_KEY_USE_LOGIN_TYPE = "type"
-    const val CCTV_VALUE_USE_LOGIN_TYPE = "CCTV_User_Login_Open"
+    const val CCTV_VALUE_USE_LOGIN_TYPE = "CCTV_USER_INFO"
 }

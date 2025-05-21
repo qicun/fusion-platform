@@ -10,7 +10,7 @@ package com.raite.crcc.systemui.utils
 import android.content.Context
 import android.net.Uri
 import android.provider.Settings
-import com.raite.crcc.systemui.config.UseConfig
+import com.raite.crcc.systemui.config.UserConfig
 
 /**
  * @Author zl
@@ -30,18 +30,24 @@ fun Context.getGlobalInt(key: String, value: Int): Int {
     return Settings.Global.getInt(this.contentResolver, key, value)
 }
 
+fun Context.getGlobalString(key: String): String {
+    return Settings.Global.getString(this.contentResolver, key)
+}
+
 fun Context.setGlobalInt(key: String, value: Int) {
     Settings.Global.putInt(this.contentResolver, key, value)
 }
 
 fun getUseLoginUri(): Uri {
-    return Settings.Global.getUriFor(UseConfig.SETTINGS_USE_LOGIN)
+    return Settings.Global.getUriFor(UserConfig.SETTINGS_USER_LOGIN)
 }
 
-fun Context.getUseLogin(): Int {
-    return Settings.Global.getInt(
-        this.contentResolver, UseConfig.SETTINGS_USE_LOGIN, UseConfig.USE_LOGIN_NOT_ID
-    )
+fun getUseNameUri(): Uri {
+    return Settings.Global.getUriFor(UserConfig.SETTINGS_USER_NAME)
+}
+
+fun getUseLevelUri(): Uri {
+    return Settings.Global.getUriFor(UserConfig.SETTINGS_USER_LEVEL)
 }
 
 fun getTimeFormatUri(): Uri {

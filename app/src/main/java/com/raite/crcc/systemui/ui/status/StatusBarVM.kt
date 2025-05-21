@@ -17,19 +17,17 @@ import android.os.Looper
 import androidx.lifecycle.ViewModel
 import com.raite.crcc.systemui.App
 import com.raite.crcc.systemui.config.CctvConfig
-import com.raite.crcc.systemui.config.DisplayType
-import com.raite.crcc.systemui.config.ScreenConfig
 import com.raite.crcc.systemui.config.UpdateType
-import com.raite.crcc.systemui.config.UseConfig
-import com.raite.crcc.systemui.provider.DefaultProviderManager
+import com.raite.crcc.systemui.config.UserConfig
 import com.raite.crcc.systemui.utils.Block
 import com.raite.crcc.systemui.utils.Dates
 import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.SingleLiveData
 import com.raite.crcc.systemui.utils.Tools
+import com.raite.crcc.systemui.utils.getGlobalInt
 import com.raite.crcc.systemui.utils.getTimeFormatUri
-import com.raite.crcc.systemui.utils.getUseLogin
 import com.raite.crcc.systemui.utils.getUseLoginUri
+import com.raite.crcc.systemui.utils.getUseNameUri
 import com.raite.crcc.systemui.utils.logi
 import org.greenrobot.eventbus.EventBus
 
@@ -47,7 +45,8 @@ open class StatusBarVM : ViewModel() {
     } }
     private var mTimeReceiver: TimeReceiver = TimeReceiver()
     private val mMainHandler: Handler = Handler(Looper.getMainLooper())
-    private val mUseLoginObserver: UseLoginObserver = UseLoginObserver()
+    private val mUserLoginObserver: UserLoginObserver = UserLoginObserver()
+    private val mUserNameObserver: UserNameObserver = UserNameObserver()
     private val mDateFormatObserver: DateFormatObserver = DateFormatObserver()
     private var isCarLinked = false
     private var mIsLogin = false
@@ -58,9 +57,18 @@ open class StatusBarVM : ViewModel() {
 
     init {
         registerTimeReceiver()
-        checkUseLogin()
-        mContext.contentResolver.registerContentObserver(getUseLoginUri(), false, mUseLoginObserver)
-        mContext.contentResolver.registerContentObserver(getTimeFormatUri(), false, mDateFormatObserver)
+        checkUserLogin()
+        mContext.contentResolver.registerContentObserver(
+            getUseLoginUri(),
+            false,
+            mUserLoginObserver
+        )
+        mContext.contentResolver.registerContentObserver(getUseNameUri(), false, mUserNameObserver)
+        mContext.contentResolver.registerContentObserver(
+            getTimeFormatUri(),
+            false,
+            mDateFormatObserver
+        )
     }
 
     fun getLiveData(): SingleLiveData<StatusBarInfo> = mLiveData
@@ -85,9 +93,12 @@ open class StatusBarVM : ViewModel() {
         }
     }
 
-    private fun checkUseLogin() {
-        mIsLogin = mContext.getUseLogin() == UseConfig.USE_LOGIN_ALREADY_ID
-        Plog.i(TAG, "checkUseLogin $mIsLogin")
+    private fun checkUserLogin() {
+        mIsLogin = mContext.getGlobalInt(
+            UserConfig.SETTINGS_USER_LOGIN,
+            UserConfig.USER_LOGIN_NOT_ID
+        ) == UserConfig.USER_LOGIN_ALREADY_ID
+        Plog.i(TAG, "checkUserLogin $mIsLogin")
         mLiveData.setValue(
             StatusBarInfo(
                 UpdateType.UPDATE_TYPE_USE_LOGIN,
@@ -114,8 +125,14 @@ open class StatusBarVM : ViewModel() {
         )
     }
 
-    inner class UseLoginObserver : ContentObserver(Handler(Looper.getMainLooper())) {
-        override fun onChange(selfChange: Boolean) = checkUseLogin()
+    inner class UserLoginObserver : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) = checkUserLogin()
+    }
+
+    inner class UserNameObserver : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            mLiveData.setValue(StatusBarInfo(UpdateType.UPDATE_TYPE_USE_NAME))
+        }
     }
 
     inner class DateFormatObserver : ContentObserver(Handler(Looper.getMainLooper())) {
@@ -135,7 +152,8 @@ open class StatusBarVM : ViewModel() {
     override fun onCleared() {
         super.onCleared()
         mContext.unregisterReceiver(mTimeReceiver)
-        mContext.contentResolver.unregisterContentObserver(mUseLoginObserver)
+        mContext.contentResolver.unregisterContentObserver(mUserLoginObserver)
+        mContext.contentResolver.unregisterContentObserver(mUserNameObserver)
         mContext.contentResolver.unregisterContentObserver(mDateFormatObserver)
     }
 
@@ -148,14 +166,6 @@ open class StatusBarVM : ViewModel() {
                 className = CctvConfig.CCTV_SERVICE_CLASS_NAME,
                 key = CctvConfig.CCTV_KEY_USE_LOGIN_TYPE,
                 value = CctvConfig.CCTV_VALUE_USE_LOGIN_TYPE
-            )
-        } else {
-            DefaultProviderManager.setSubDisplayType(mContext, DisplayType.SUB_DISPLAY_TYPE_OTHER)
-            Tools.openApp(
-                context = mContext,
-                packageName = CctvConfig.CCTV_PACKAGE_NAME,
-                className = CctvConfig.CCTV_USE_LOGIN_CLASS_NAME,
-                displayId = ScreenConfig.SECOND_DISPLAY_ID
             )
         }
     }

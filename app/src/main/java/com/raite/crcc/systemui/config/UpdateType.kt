@@ -32,4 +32,10 @@ object UpdateType {
 
     /** 温度 **/
     const val UPDATE_TYPE_TEMPERATURE = 6
+
+    /** 用户等级 */
+    const val UPDATE_TYPE_USE_LEVEL = 7
+
+    /** 用户名称 */
+    const val UPDATE_TYPE_USE_NAME = 8
 }

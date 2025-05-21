@@ -13,10 +13,12 @@ import android.view.LayoutInflater
 import android.view.View
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import com.raite.crcc.common.util.updateVisibilityIfChanged
 import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
 import com.raite.crcc.systemui.config.UpdateType
+import com.raite.crcc.systemui.config.UserConfig
 import com.raite.crcc.systemui.data.type.SubDisplayState
 import com.raite.crcc.systemui.databinding.SubNavibarLayoutBinding
 import com.raite.crcc.systemui.ui.navi.NaviBarInfo
@@ -34,9 +36,11 @@ class SubNavigationBarView(
 ) : BaseView(), View.OnClickListener, CmdQueue.Callback {
 
     private val TAG = "SubNavigationBarView"
-    private var mRootView: View
+    private val mBind by lazy {
+        SubNavibarLayoutBinding.inflate(LayoutInflater.from(mDisplayContext))
+    }
     private var mDisplayId = displayId
-    private var mBind: SubNavibarLayoutBinding
+
     private val mViewModel by lazy { ViewModelProvider(this)[NavigationBarVM::class.java] }
 
     private val mSubDisplays = arrayOf(
@@ -47,14 +51,36 @@ class SubNavigationBarView(
         SubDisplayState.Log,
     )
 
-    fun getRootView(): View = mRootView
+    fun getRootView(): View = mBind.root
 
-    private var observer = Observer { (type, resId, value, boolValue): NaviBarInfo ->
-        Plog.i(TAG, "type = $type,resId = $resId,value = $value；boolValue = $boolValue")
+    private var observer = Observer { (type, resId, value, boolValue, value1): NaviBarInfo ->
+        Plog.i(
+            TAG,
+            "type = $type,resId = $resId,value = $value；boolValue = $boolValue; value1 = $value1"
+        )
         when (type) {
             UpdateType.UPDATE_TYPE_SUB_DISPLAY -> {
-                resId?.let{
+                resId?.let {
                     updateSelectItemState(SubDisplayState.fromTypeId(it))
+                }
+            }
+
+            UpdateType.UPDATE_TYPE_USE_LEVEL -> {
+                when (value1) {
+                    UserConfig.USER_LEVEL_1 -> {
+                        mBind.videoBtn.updateVisibilityIfChanged(false)
+                        mBind.logBtn.updateVisibilityIfChanged(false)
+                    }
+
+                    UserConfig.USER_LEVEL_2 -> {
+                        mBind.videoBtn.updateVisibilityIfChanged(true)
+                        mBind.logBtn.updateVisibilityIfChanged(false)
+                    }
+
+                    UserConfig.USER_LEVEL_3 -> {
+                        mBind.videoBtn.updateVisibilityIfChanged(true)
+                        mBind.logBtn.updateVisibilityIfChanged(true)
+                    }
                 }
             }
         }
@@ -62,15 +88,13 @@ class SubNavigationBarView(
 
     init {
         commandQueue.registerCallback(this)
-        mBind = SubNavibarLayoutBinding.inflate(LayoutInflater.from(mDisplayContext))
-        mRootView = mBind.root
         mViewModel.getLiveData().observeForever(observer)
         initView()
     }
 
     private fun initView() {
         for (display in mSubDisplays) {
-            mRootView.findViewById<View>(display.viewId).setOnClickListener(this)
+            getRootView().findViewById<View>(display.viewId).setOnClickListener(this)
         }
         updateSelectItemState(SubDisplayState.fromTypeId(mViewModel.getSubDisplayTypeSelect()))
     }
@@ -114,7 +138,7 @@ class SubNavigationBarView(
     private fun updateSelectItemState(selectDisplay: SubDisplayState){
         Plog.i(TAG, "updateSelectItemState selectDisplay$selectDisplay")
         for (item in mSubDisplays) {
-            mRootView.findViewById<View>(item.viewId).isSelected = selectDisplay == item
+            getRootView().findViewById<View>(item.viewId).isSelected = selectDisplay == item
         }
     }
 }

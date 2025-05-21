@@ -16,5 +16,6 @@ data class NaviBarInfo(
     var updateType: Int,
     var resId: Int? = null,
     var value: Float? = null,
-    var boolValue: Boolean = false
+    var boolValue: Boolean = false,
+    var value1: Int = 0,
 )

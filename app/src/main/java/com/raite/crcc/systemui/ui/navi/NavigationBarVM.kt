@@ -19,6 +19,7 @@ import com.raite.crcc.systemui.config.CctvConfig
 import com.raite.crcc.systemui.config.DisplayType
 import com.raite.crcc.systemui.config.ScreenConfig
 import com.raite.crcc.systemui.config.UpdateType
+import com.raite.crcc.systemui.config.UserConfig
 import com.raite.crcc.systemui.data.hvac.HvacManagerService
 import com.raite.crcc.systemui.data.hvac.HvacManagerService.HVAC_DEFAULT_TEMP
 import com.raite.crcc.systemui.data.type.CarriageState
@@ -34,6 +35,8 @@ import com.raite.crcc.systemui.utils.KeyEventUtil
 import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.SingleLiveData
 import com.raite.crcc.systemui.utils.Tools
+import com.raite.crcc.systemui.utils.getGlobalInt
+import com.raite.crcc.systemui.utils.getUseLevelUri
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -44,9 +47,12 @@ import kotlinx.coroutines.launch
  */
 class NavigationBarVM : ViewModel() {
 
-    private val TAG = "NavigationBarVM"
+    companion object {
+        private const val TAG = "NavigationBarVM"
+    }
     private var mLiveData: SingleLiveData<NaviBarInfo> = SingleLiveData()
     private var mSubLiveData: SingleLiveData<SubNaviBarInfo> = SingleLiveData()
+    private val mUseLevelObserver: UseLevelObserver = UseLevelObserver()
     private var mHvacWindowShow = false
     private var mHvacSubWindowShow = false
     private var mContext = App.mContext
@@ -273,6 +279,7 @@ class NavigationBarVM : ViewModel() {
                 getProviderChangeUri(key), false, observer
             )
         }
+        mContext.contentResolver.registerContentObserver(getUseLevelUri(), false, mUseLevelObserver)
         checkDisplayProvider()
         checkSubDisplayProvider()
         checkCarriageProvider()
@@ -310,5 +317,26 @@ class NavigationBarVM : ViewModel() {
                 }
             }
         }
+    }
+
+    inner class UseLevelObserver : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            val level =
+                mContext.getGlobalInt(UserConfig.SETTINGS_USER_LEVEL, UserConfig.USER_LEVEL_3)
+            mLiveData.setValue(
+                NaviBarInfo(
+                    UpdateType.UPDATE_TYPE_USE_LEVEL,
+                    value1 = level
+                )
+            )
+        }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        mObserverMaps.forEach { _, observer ->
+            mContext.contentResolver.unregisterContentObserver(observer)
+        }
+        mContext.contentResolver.unregisterContentObserver(mUseLevelObserver)
     }
 }
