@@ -19,8 +19,11 @@ import android.view.Gravity
 import android.view.WindowManager
 import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
+import com.raite.crcc.systemui.config.DisplayType.DISPLAY_TYPE_NAVIGATION_BAR
 import com.raite.crcc.systemui.config.ScreenConfig
 import com.raite.crcc.systemui.ui.focus.indicator.GlobalDisplayFocusIndicatorManager
+import com.raite.crcc.systemui.ui.focus.indicator.MSG_CLEAR_FOCUS
+import com.raite.crcc.systemui.ui.focus.indicator.MSG_REQUEST_FOCUS
 import com.raite.crcc.systemui.ui.navi.NavigationBarView
 import com.raite.crcc.systemui.ui.status.StatusBarView
 import com.raite.crcc.systemui.utils.DisplayWindowManager
@@ -106,18 +109,21 @@ class HostScreenManager(
     }
 
     fun updateHostNavigationBar(focusable: Boolean, requestFocus:Boolean) {
-        Plog.i(TAG, "updateHostNavigationBar update-Host-NavigationBar")
         val params = mNavibar?.getRootView()?.layoutParams as WindowManager.LayoutParams
-        val flagToFocusable = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-        if (focusable) {
-            if( (params.flags and flagToFocusable) == 0){
+        val flagToNotFocusable = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+        val flagSt = params.flags and flagToNotFocusable
+
+        Plog.i(TAG, "updateHostNavigationBar update-Host-NavigationBar focusable:$focusable " +
+                " requestFocus:$requestFocus flagSt:$flagSt")
+
+        if (focusable && flagSt == 0 && requestFocus.not()) {
                 return
-            }
-        } else {
-            if( (params.flags and flagToFocusable) != 0){
-                return
-            }
         }
+
+        if(focusable.not() && flagSt != 0 && requestFocus.not()){
+            return
+        }
+
         runCatching {
             if (focusable) {
                 Plog.i(TAG, "updateHostNavigationBar requestFocus")
@@ -125,8 +131,14 @@ class HostScreenManager(
                 mDisplayWindowManager.updateViewLayout(mNavibar?.getRootView(), params)
                 mNavibar?.getHomeView()?.isFocusable = true
                 if (requestFocus) {
-                    mNavibar?.getHomeView()?.requestFocus()
-                    GlobalDisplayFocusIndicatorManager.sendMessenger(Display.DEFAULT_DISPLAY, 2)
+                    GlobalDisplayFocusIndicatorManager.setRequestSystemFocusView(
+                        Display.DEFAULT_DISPLAY,
+                        DISPLAY_TYPE_NAVIGATION_BAR,
+                    )
+                    GlobalDisplayFocusIndicatorManager.sendMessenger(
+                        Display.DEFAULT_DISPLAY,
+                        MSG_CLEAR_FOCUS,
+                    )
                 }
 
             } else {
@@ -134,8 +146,19 @@ class HostScreenManager(
                 params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                 mDisplayWindowManager.updateViewLayout(mNavibar?.getRootView(), params)
                 mNavibar?.getHomeView()?.isFocusable = false
-                GlobalDisplayFocusIndicatorManager.sendMessenger(Display.DEFAULT_DISPLAY, 1)
+                if (requestFocus) {
+                    GlobalDisplayFocusIndicatorManager.sendMessenger(
+                        Display.DEFAULT_DISPLAY,
+                        MSG_REQUEST_FOCUS,
+                    )
+                }
             }
+        }
+    }
+
+    fun requestDisplayNaviFocus(){
+        mUiHandler.post{
+            mNavibar?.getHomeView()?.requestFocus()
         }
     }
 }

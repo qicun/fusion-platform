@@ -8,15 +8,20 @@
 package com.raite.crcc.systemui.ui.subscreen
 
 import android.annotation.DisplayContext
+import android.annotation.SuppressLint
 import android.content.Context
+import android.view.KeyEvent
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import com.raite.crcc.common.focus.FocusManager
 import com.raite.crcc.common.util.updateVisibilityIfChanged
 import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
+import com.raite.crcc.systemui.config.DisplayType.SUB_DISPLAY_TYPE_NAVIGATION_BAR
 import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.config.UserConfig
 import com.raite.crcc.systemui.data.type.SubDisplayState
@@ -33,7 +38,7 @@ import com.raite.crcc.systemui.utils.Plog
 class SubNavigationBarView(
     @DisplayContext val mDisplayContext: Context,
     commandQueue: CmdQueue, displayId: Int
-) : BaseView(), View.OnClickListener, CmdQueue.Callback {
+) : BaseView(), View.OnClickListener, CmdQueue.Callback, View.OnKeyListener {
 
     private val TAG = "SubNavigationBarView"
     private val mBind by lazy {
@@ -52,6 +57,8 @@ class SubNavigationBarView(
     )
 
     fun getRootView(): View = mBind.root
+
+    fun getHomeView(): View = mBind.root.findViewById(R.id.cameraBtn)
 
     private var observer = Observer { (type, resId, value, boolValue, value1): NaviBarInfo ->
         Plog.i(
@@ -90,17 +97,29 @@ class SubNavigationBarView(
         commandQueue.registerCallback(this)
         mViewModel.getLiveData().observeForever(observer)
         initView()
+        FocusManager.bindGlobalFocusIndicator(getRootView(), null, SUB_DISPLAY_TYPE_NAVIGATION_BAR)
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun initView() {
         for (display in mSubDisplays) {
             getRootView().findViewById<View>(display.viewId).setOnClickListener(this)
+            getRootView().findViewById<View>(display.viewId).setOnKeyListener(this)
+        }
+        getRootView().setOnTouchListener{_, motionEvent ->
+            when (motionEvent.action) {
+                MotionEvent.ACTION_OUTSIDE ->
+                    ScreenController.updateSubDisplayNaviFocus(false)
+            }
+            Plog.i(TAG, "onclick setOnTouchListener motionEvent:$motionEvent")
+            false
         }
         updateSelectItemState(SubDisplayState.fromTypeId(mViewModel.getSubDisplayTypeSelect()))
     }
 
     override fun onClick(v: View) {
         updateSelectItemState(SubDisplayState.fromViewId(v.id))
+        ScreenController.updateSubDisplayNaviFocus(true)
         when (v.id) {
             R.id.cameraBtn -> goCctvCamera()
             R.id.a360Btn -> goCctv360()
@@ -140,5 +159,14 @@ class SubNavigationBarView(
         for (item in mSubDisplays) {
             getRootView().findViewById<View>(item.viewId).isSelected = selectDisplay == item
         }
+    }
+
+    override fun onKey(view: View?, keyCode: Int, event : KeyEvent?): Boolean {
+        Plog.i(TAG, "onclick onKey keyCode:$keyCode event:$event")
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP && event?.action == KeyEvent.ACTION_DOWN) {
+            ScreenController.updateSubDisplayNaviFocus(focusable = false, requestFocus = true)
+            return true
+        }
+        return false
     }
 }

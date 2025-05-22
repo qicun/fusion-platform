@@ -84,8 +84,6 @@ class StatusBarView(
         mViewModel.getSingleLiveData().observes(observer)
         mBind.tvTime.text = Dates().getTimeFormat()
         changeStatusBarSkin()
-
-        FocusManager.bindGlobalFocusIndicator(mRootView)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

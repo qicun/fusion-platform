@@ -16,6 +16,13 @@ object DisplayType {
     /** 默认值 */
     const val DISPLAY_TYPE_NONE = 0
 
+    /** 控制屏 -主屏- system ui */
+    const val DISPLAY_TYPE_STATUS_BAR = 11
+    const val DISPLAY_TYPE_NAVIGATION_BAR = 12
+    /** 监控屏 -副屏- system ui */
+    const val SUB_DISPLAY_TYPE_STATUS_BAR = 21
+    const val SUB_DISPLAY_TYPE_NAVIGATION_BAR = 22
+
     /** 控制屏 - 其他页面（不在底部高亮图片显示页） */
     const val DISPLAY_TYPE_OTHER = 100
 
@@ -53,5 +60,11 @@ object DisplayType {
 
     /** 监控屏 -日志 */
     const val SUB_DISPLAY_TYPE_LOG= 205
+
+    /** 监控屏 -登录 */
+    const val SUB_DISPLAY_TYPE_LOGIN= 206
+
+    /** 监控屏 - 用户管理 */
+    const val SUB_DISPLAY_TYPE_USE_MANAGER= 207
 
 }

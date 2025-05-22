@@ -12,15 +12,21 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.WindowManager
 import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
+import com.raite.crcc.systemui.config.DisplayType.SUB_DISPLAY_TYPE_NAVIGATION_BAR
+import com.raite.crcc.systemui.config.DisplayType.SUB_DISPLAY_TYPE_STATUS_BAR
 import com.raite.crcc.systemui.config.ScreenConfig
+import com.raite.crcc.systemui.ui.focus.indicator.GlobalDisplayFocusIndicatorManager
+import com.raite.crcc.systemui.ui.focus.indicator.MSG_CLEAR_FOCUS
+import com.raite.crcc.systemui.ui.focus.indicator.MSG_REQUEST_FOCUS
 import com.raite.crcc.systemui.utils.DisplayWindowManager
 import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.getString
-import com.raite.crcc.systemui.ui.subscreen.SubStatusBarView
 
 /**
  * @Author zl
@@ -40,6 +46,7 @@ class SubScreenManager(
     private var mNavibar: SubNavigationBarView? = null
     private val TAG = "SubScreenManager"
     private var mWindowAdded = false
+    private val mUiHandler = Handler(Looper.getMainLooper())
 
     fun visible() = mWindowAdded
 
@@ -57,9 +64,8 @@ class SubScreenManager(
             mStatusBarParams.flags or (WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                     or WindowManager.LayoutParams.FLAG_SPLIT_TOUCH
                     or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
+                    or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                     or WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-        mStatusBarParams.flags =
-            mStatusBarParams.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL.inv()
         mStatusBarParams.width = WindowManager.LayoutParams.MATCH_PARENT
         mStatusBarParams.height = ScreenConfig.STATUS_BAR_HEIGHT
         mStatusBarParams.gravity = Gravity.TOP or Gravity.END
@@ -80,6 +86,7 @@ class SubScreenManager(
                 (WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         or WindowManager.LayoutParams.FLAG_SPLIT_TOUCH
                         or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+                        or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                         or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH)
         mNavigationBarParams.format = PixelFormat.TRANSPARENT
         // WindowManager.LayoutParams.TYPE_NAVIGATION_BAR = 2019;
@@ -94,4 +101,114 @@ class SubScreenManager(
             mWindowAdded = true
         }
     }
+
+    fun updateSubStatusBar(focusable: Boolean, requestFocus:Boolean) {
+        val params = mStatusbar?.getRootView()?.layoutParams as WindowManager.LayoutParams
+        val flagToNotFocusable = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+        val flagSt = params.flags and flagToNotFocusable
+
+        Plog.i(TAG, "updateSubStatusBar update-Sub-StatusBar focusable:$focusable " +
+                " requestFocus:$requestFocus flagSt:$flagSt")
+
+        if (focusable && flagSt == 0 && requestFocus.not()) {
+            return
+        }
+
+        if(focusable.not() && flagSt != 0 && requestFocus.not()){
+            return
+        }
+
+        runCatching {
+            if (focusable) {
+                Plog.i(TAG, "updateSubStatusBar requestFocus")
+                params.flags = params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv()
+                mDisplayWindowManager.updateViewLayout(mStatusbar?.getRootView(), params)
+                mStatusbar?.getAvatarView()?.isFocusable = true
+                if (requestFocus) {
+                    GlobalDisplayFocusIndicatorManager.setRequestSystemFocusView(
+                        ScreenConfig.SECOND_DISPLAY_ID,
+                        SUB_DISPLAY_TYPE_STATUS_BAR,
+                    )
+                    GlobalDisplayFocusIndicatorManager.sendMessenger(
+                        ScreenConfig.SECOND_DISPLAY_ID,
+                        MSG_CLEAR_FOCUS,
+                    )
+                }
+
+            } else {
+                Plog.i(TAG, "updateSubStatusBar clearFocus")
+                params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                mDisplayWindowManager.updateViewLayout(mStatusbar?.getRootView(), params)
+                mStatusbar?.getAvatarView()?.isFocusable = false
+                if (requestFocus) {
+                    GlobalDisplayFocusIndicatorManager.sendMessenger(
+                        ScreenConfig.SECOND_DISPLAY_ID,
+                        MSG_REQUEST_FOCUS,
+                    )
+                }
+            }
+        }
+    }
+
+
+    fun updateSubNavigationBar(focusable: Boolean, requestFocus:Boolean) {
+        val params = mNavibar?.getRootView()?.layoutParams as WindowManager.LayoutParams
+        val flagToNotFocusable = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+        val flagSt = params.flags and flagToNotFocusable
+
+        Plog.i(TAG, "updateSubNavigationBar update-Sub-NavigationBar focusable:$focusable " +
+                " requestFocus:$requestFocus flagSt:$flagSt")
+
+        if (focusable && flagSt == 0 && requestFocus.not()) {
+            return
+        }
+
+        if(focusable.not() && flagSt != 0 && requestFocus.not()){
+            return
+        }
+
+        runCatching {
+            if (focusable) {
+                Plog.i(TAG, "updateSubNavigationBar requestFocus")
+                params.flags = params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv()
+                mDisplayWindowManager.updateViewLayout(mNavibar?.getRootView(), params)
+                mNavibar?.getHomeView()?.isFocusable = true
+                if (requestFocus) {
+                    GlobalDisplayFocusIndicatorManager.setRequestSystemFocusView(
+                        ScreenConfig.SECOND_DISPLAY_ID,
+                        SUB_DISPLAY_TYPE_NAVIGATION_BAR,
+                    )
+                    GlobalDisplayFocusIndicatorManager.sendMessenger(
+                        ScreenConfig.SECOND_DISPLAY_ID,
+                        MSG_CLEAR_FOCUS,
+                    )
+                }
+
+            } else {
+                Plog.i(TAG, "updateSubNavigationBar clearFocus")
+                params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                mDisplayWindowManager.updateViewLayout(mNavibar?.getRootView(), params)
+                mNavibar?.getHomeView()?.isFocusable = false
+                if (requestFocus) {
+                    GlobalDisplayFocusIndicatorManager.sendMessenger(
+                        ScreenConfig.SECOND_DISPLAY_ID,
+                        MSG_REQUEST_FOCUS,
+                    )
+                }
+            }
+        }
+    }
+
+    fun requestSubDisplayStatusFocus() {
+        mUiHandler.post{
+            mStatusbar?.getAvatarView()?.requestFocus()
+        }
+    }
+
+    fun requestSubDisplayNaviFocus() {
+        mUiHandler.post{
+            mNavibar?.getHomeView()?.requestFocus()
+        }
+    }
+
 }

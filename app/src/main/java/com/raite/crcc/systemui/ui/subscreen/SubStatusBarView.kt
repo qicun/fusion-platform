@@ -8,16 +8,22 @@
 package com.raite.crcc.systemui.ui.subscreen
 
 import android.annotation.DisplayContext
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
+import android.view.KeyEvent
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import com.raite.crcc.common.focus.FocusManager
 import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
 import com.raite.crcc.systemui.common.IConfigChangedListener
+import com.raite.crcc.systemui.config.DisplayType.DISPLAY_TYPE_NONE
+import com.raite.crcc.systemui.config.DisplayType.SUB_DISPLAY_TYPE_STATUS_BAR
 import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.config.UserConfig
 import com.raite.crcc.systemui.databinding.SubStatusbarLayoutBinding
@@ -38,7 +44,8 @@ import com.raite.crcc.systemui.utils.getString
 class SubStatusBarView(
     @DisplayContext val mDisplayContext: Context,
     commandQueue: CmdQueue?, displayId: Int,
-) : BaseView(), View.OnClickListener, CmdQueue.Callback, IConfigChangedListener {
+) : BaseView(), View.OnClickListener, CmdQueue.Callback, IConfigChangedListener,
+    View.OnKeyListener {
 
     private var mDisplayId = displayId
     private val mViewModel by lazy { ViewModelProvider(this)[StatusBarVM::class.java] }
@@ -69,6 +76,8 @@ class SubStatusBarView(
 
     fun getRootView(): View = mRootView
 
+    fun getAvatarView(): View = mRootView.findViewById(R.id.ivAvatar)
+
     init {
         commandQueue?.registerCallback(this)
         mBind = SubStatusbarLayoutBinding.inflate(LayoutInflater.from(mDisplayContext))
@@ -79,11 +88,22 @@ class SubStatusBarView(
         mBind.tvTime.text = Dates().getTimeFormat()
         changeStatusBarSkin()
         initView()
+        FocusManager.bindGlobalFocusIndicator(mRootView, null, SUB_DISPLAY_TYPE_STATUS_BAR)
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun initView() {
         for (id in clickIds) {
             mRootView.findViewById<View>(id).setOnClickListener(this)
+            mRootView.findViewById<View>(id).setOnKeyListener(this)
+        }
+        mRootView.setOnTouchListener{_, motionEvent ->
+            when (motionEvent.action) {
+                MotionEvent.ACTION_OUTSIDE ->
+                    ScreenController.updateSubDisplayStatusFocus(false)
+            }
+            Plog.i(TAG, "onclick setOnTouchListener motionEvent:$motionEvent")
+            false
         }
     }
 
@@ -105,6 +125,7 @@ class SubStatusBarView(
 
     private fun goUseApp(){
         Plog.i(TAG, "onclick goUseApp")
+        ScreenController.updateSubDisplayStatusFocus(false)
         mViewModel.openCCTVUse()
     }
 
@@ -126,4 +147,13 @@ class SubStatusBarView(
     }
 
     override fun onConfigurationChanged(configuration: Configuration) = changeStatusBarSkin()
+
+    override fun onKey(view: View?, keyCode: Int, event : KeyEvent?): Boolean {
+        Plog.i(TAG, "onclick onKey keyCode:$keyCode event:$event")
+        if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && event?.action == KeyEvent.ACTION_DOWN) {
+            ScreenController.updateSubDisplayStatusFocus(focusable = false, requestFocus = true)
+            return true
+        }
+        return false
+    }
 }

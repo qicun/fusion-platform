@@ -36,16 +36,16 @@ class DisplayFocusIndicatorManager(val displayId: Int) {
         private const val INDICATOR_PADDING = 13f
 
         // 一个非空的 view 获取到了 focus. view tree global focus 报告的 newFocus 是一个非空 view
-        private const val ACTION_NEW_FOCUS_VIEW = 1
+        const val ACTION_NEW_FOCUS_VIEW = 1
 
         // view tree global focus change 报告的 newFocus 是 null view
-        private const val ACTION_NEW_FOCUS_VIEW_NULL = 2
+        const val ACTION_NEW_FOCUS_VIEW_NULL = 2
 
         // window focus 报告 hasFocus 为 true
-        private const val ACTION_WINDOW_FOCUS_TRUE = 3
+        const val ACTION_WINDOW_FOCUS_TRUE = 3
 
         // window focus 报告 hasFocus 为 false
-        private const val ACTION_WINDOW_FOCUS_FALSE = 4
+        const val ACTION_WINDOW_FOCUS_FALSE = 4
     }
 
     private val mFocusIndicatorLayout: FocusIndicatorLayout

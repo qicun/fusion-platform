@@ -25,7 +25,7 @@ import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
 import com.raite.crcc.systemui.common.IConfigChangedListener
-import com.raite.crcc.systemui.config.DisplayType.DISPLAY_TYPE_NONE
+import com.raite.crcc.systemui.config.DisplayType.DISPLAY_TYPE_NAVIGATION_BAR
 import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.data.type.DisplayState
 import com.raite.crcc.systemui.databinding.NavigationbarLayoutBinding
@@ -102,7 +102,7 @@ class NavigationBarView(
         mViewModel.getLiveData().observeForever(observer)
         initView()
 
-        FocusManager.bindGlobalFocusIndicator(mRootView, null, DISPLAY_TYPE_NONE)
+        FocusManager.bindGlobalFocusIndicator(mRootView, null, DISPLAY_TYPE_NAVIGATION_BAR)
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -118,7 +118,7 @@ class NavigationBarView(
         mRootView.setOnTouchListener{_, motionEvent ->
             when (motionEvent.action) {
                 MotionEvent.ACTION_OUTSIDE ->
-                    ScreenController.updateDisplayNaviFocus(false, false)
+                    ScreenController.updateDisplayNaviFocus(false)
             }
             Plog.i(TAG, "onclick setOnTouchListener motionEvent:$motionEvent")
             false
@@ -180,7 +180,7 @@ class NavigationBarView(
 
     override fun onClick(v: View) {
         updateSelectItemByID(v.id)
-        ScreenController.updateDisplayNaviFocus(true, false)
+        ScreenController.updateDisplayNaviFocus(true)
         when (v.id) {
             R.id.homeBtn -> goHome()
             R.id.setBtn -> goSetting()
@@ -264,11 +264,11 @@ class NavigationBarView(
 
     override fun onKey(view: View?, keyCode: Int, event : KeyEvent?): Boolean {
         Plog.i(TAG, "onclick onKey keyCode:$keyCode event:$event")
-        if (keyCode == KeyEvent.KEYCODE_DPAD_UP && event?.action == KeyEvent.ACTION_UP) {
-            ScreenController.updateDisplayNaviFocus(false, false)
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP && event?.action == KeyEvent.ACTION_DOWN) {
+            ScreenController.updateDisplayNaviFocus(focusable = false, requestFocus = true)
+            return true
         }
         return false
     }
-
 
 }

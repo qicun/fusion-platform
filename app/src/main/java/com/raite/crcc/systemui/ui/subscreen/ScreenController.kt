@@ -116,8 +116,33 @@ object ScreenController {
         }
     }
 
-    fun updateDisplayNaviFocus(focusable: Boolean, requestFocus:Boolean) {
+    fun updateDisplayNaviFocus(focusable: Boolean, requestFocus:Boolean = false) {
         Plog.w(TAG, "updateDisplayNaviFocus focusable:$focusable requestFocus:$requestFocus")
         mHostScreenManager?.updateHostNavigationBar(focusable, requestFocus)
+    }
+
+    fun requestDisplayNaviFocus(){
+        Plog.w(TAG, "requestDisplayNaviFocus")
+        mHostScreenManager?.requestDisplayNaviFocus()
+    }
+
+    fun updateSubDisplayStatusFocus(focusable: Boolean, requestFocus:Boolean = false) {
+        Plog.w(TAG, "updateSubDisplayStatusFocus focusable:$focusable requestFocus:$requestFocus")
+        mSubScreenManager?.updateSubStatusBar(focusable, requestFocus)
+    }
+
+    fun updateSubDisplayNaviFocus(focusable: Boolean, requestFocus:Boolean = false) {
+        Plog.w(TAG, "updateSubDisplayNaviFocus focusable:$focusable requestFocus:$requestFocus")
+        mSubScreenManager?.updateSubNavigationBar(focusable, requestFocus)
+    }
+
+    fun requestSubDisplayStatusFocus(){
+        Plog.w(TAG, "requestSubDisplayStatusFocus")
+        mSubScreenManager?.requestSubDisplayStatusFocus()
+    }
+
+    fun requestSubDisplayNaviFocus(){
+        Plog.w(TAG, "requestSubDisplayNaviFocus")
+        mSubScreenManager?.requestSubDisplayNaviFocus()
     }
 }

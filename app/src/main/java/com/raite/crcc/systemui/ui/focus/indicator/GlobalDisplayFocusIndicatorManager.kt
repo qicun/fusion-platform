@@ -20,11 +20,13 @@ import androidx.annotation.AnyThread
 import androidx.annotation.UiThread
 import com.raite.crcc.common.util.LogUtil
 import com.raite.crcc.common.util.appContext
+import com.raite.crcc.common.util.customScope
 import com.raite.crcc.common.util.defaultLog
 import com.raite.crcc.systemui.config.DisplayType.DISPLAY_TYPE_FAULT
 import com.raite.crcc.systemui.config.DisplayType.DISPLAY_TYPE_HOME
 import com.raite.crcc.systemui.config.DisplayType.DISPLAY_TYPE_HVAC
 import com.raite.crcc.systemui.config.DisplayType.DISPLAY_TYPE_INFO
+import com.raite.crcc.systemui.config.DisplayType.DISPLAY_TYPE_NAVIGATION_BAR
 import com.raite.crcc.systemui.config.DisplayType.DISPLAY_TYPE_NONE
 import com.raite.crcc.systemui.config.DisplayType.DISPLAY_TYPE_OTHER
 import com.raite.crcc.systemui.config.DisplayType.DISPLAY_TYPE_SETTING
@@ -33,10 +35,24 @@ import com.raite.crcc.systemui.config.DisplayType.SUB_DISPLAY_TYPE_A360
 import com.raite.crcc.systemui.config.DisplayType.SUB_DISPLAY_TYPE_CAMERA
 import com.raite.crcc.systemui.config.DisplayType.SUB_DISPLAY_TYPE_DISK
 import com.raite.crcc.systemui.config.DisplayType.SUB_DISPLAY_TYPE_LOG
+import com.raite.crcc.systemui.config.DisplayType.SUB_DISPLAY_TYPE_LOGIN
+import com.raite.crcc.systemui.config.DisplayType.SUB_DISPLAY_TYPE_NAVIGATION_BAR
+import com.raite.crcc.systemui.config.DisplayType.SUB_DISPLAY_TYPE_OTHER
+import com.raite.crcc.systemui.config.DisplayType.SUB_DISPLAY_TYPE_STATUS_BAR
+import com.raite.crcc.systemui.config.DisplayType.SUB_DISPLAY_TYPE_USE_MANAGER
 import com.raite.crcc.systemui.config.DisplayType.SUB_DISPLAY_TYPE_VIDEO
 import com.raite.crcc.systemui.config.ScreenConfig
 import com.raite.crcc.systemui.provider.DefaultProviderManager
+import com.raite.crcc.systemui.ui.focus.indicator.DisplayFocusIndicatorManager.Companion.ACTION_WINDOW_FOCUS_TRUE
 import com.raite.crcc.systemui.ui.subscreen.ScreenController
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+
+const val MSG_REQUEST_FOCUS = 1
+const val MSG_CLEAR_FOCUS = 2
 
 @UiThread
 object GlobalDisplayFocusIndicatorManager {
@@ -62,12 +78,34 @@ object GlobalDisplayFocusIndicatorManager {
 
     private val mUiHandler = Handler(Looper.getMainLooper())
 
-    private var lastDisplayAtBottom: Boolean = false
+    //最后焦点框显示在的屏幕id - 主屏 副屏
+    private var mLastDisplayType = -1
 
-    private var lastSubDisplayAtBottom: Boolean = false
-    private var lastSubDisplayAtTop: Boolean = false
+    // 主屏中间应用是否显示底部的焦点
+    private var mLastDisplayAtBottom: Boolean = false
+    // 副屏中间应用是否显示底部的焦点
+    private var mLastSubDisplayAtBottom: Boolean = false
+    private var mLastSubDisplayAtTop: Boolean = false
+
+    // 当前获取到 windowFocus的view
+    private val mWindowFocusView = MutableStateFlow<IBinder?>(null)
+    val windowFocusView = mWindowFocusView.asStateFlow()
+
+    // 请求获取焦点 中间应用的view
+    private val mRequestFocusView = MutableStateFlow<IBinder?>(null)
+    val requestFocusView = mRequestFocusView.asStateFlow()
+
+    // 请求获取焦点的 system ui的状态栏和导航栏
+    private val mRequestSystemFocusView = MutableStateFlow<IBinder?>(null)
+    val requestSystemFocusView = mRequestSystemFocusView.asStateFlow()
+
+    private val mRequestSystemFocusViewType = MutableStateFlow(DISPLAY_TYPE_NONE)
+    val requestSystemFocusViewType = mRequestSystemFocusViewType.asStateFlow()
+
+    private val mCustomScope = customScope(coroutineName = TAG)
 
     private val mDisplayMessengerMap: MutableMap<Int, IBinder?> = mutableMapOf(
+        DISPLAY_TYPE_NAVIGATION_BAR to null,
         DISPLAY_TYPE_OTHER to null,
         DISPLAY_TYPE_HOME to null,
         DISPLAY_TYPE_SETTING to null,
@@ -78,11 +116,16 @@ object GlobalDisplayFocusIndicatorManager {
     )
 
     private val mSubDisplayMessengerMap: MutableMap<Int, IBinder?> = mutableMapOf(
+        SUB_DISPLAY_TYPE_STATUS_BAR to null,
+        SUB_DISPLAY_TYPE_NAVIGATION_BAR to null,
+        SUB_DISPLAY_TYPE_OTHER to null,
         SUB_DISPLAY_TYPE_CAMERA to null,
         SUB_DISPLAY_TYPE_A360 to null,
         SUB_DISPLAY_TYPE_VIDEO to null,
         SUB_DISPLAY_TYPE_DISK to null,
         SUB_DISPLAY_TYPE_LOG to null,
+        SUB_DISPLAY_TYPE_LOGIN to null,
+        SUB_DISPLAY_TYPE_USE_MANAGER to null,
     )
 
     /**
@@ -103,6 +146,39 @@ object GlobalDisplayFocusIndicatorManager {
         return manager
     }
 
+    /**
+     * 主副屏获取焦点后，清除对方的system ui焦点
+     */
+    fun cleanDisplayFocusView(displayId: Int){
+        if (mLastDisplayType != displayId) {
+            when (displayId) {
+                Display.DEFAULT_DISPLAY -> {
+                    cleanDisplayFocusViewById(ScreenConfig.SECOND_DISPLAY_ID)
+                }
+                ScreenConfig.SECOND_DISPLAY_ID -> {
+                    cleanDisplayFocusViewById(Display.DEFAULT_DISPLAY)
+                }
+            }
+        }
+        mLastDisplayType = displayId
+    }
+
+    private fun cleanDisplayFocusViewById(cleanDisplayId: Int) {
+        LogUtil.i(TAG, "cleanDisplayFocusViewById cleanDisplayId:$cleanDisplayId")
+        mUiHandler.post {
+            getOrCreateDisplayFocusIndicatorManager(cleanDisplayId).showAtLocation(
+                animate = false,
+                location = IndicatorLocation(),
+            )
+        }
+        if (cleanDisplayId == Display.DEFAULT_DISPLAY) {
+            ScreenController.updateDisplayNaviFocus(false)
+        } else if (cleanDisplayId == ScreenConfig.SECOND_DISPLAY_ID) {
+            ScreenController.updateSubDisplayStatusFocus(false)
+            ScreenController.updateSubDisplayNaviFocus(false)
+        }
+    }
+
     fun updateAppKeyCode(extras: Bundle?) {
         if (!mSystemPropFeature) {
             // 功能关闭
@@ -114,16 +190,39 @@ object GlobalDisplayFocusIndicatorManager {
             val displayId = extras.getInt(EXTRA_DISPLAY_ID, 0)
             // @formatter:off
             LogUtil.i(TAG, "updateIndicatorInternal updateAppKeyCode keyCode:$keyCode " +
-                    "displayId:$displayId AtBottom:$lastDisplayAtBottom")
+                    " displayId:$displayId atBottom:$mLastDisplayAtBottom " +
+                    " subAtTop:$mLastSubDisplayAtTop subAtBottom:$mLastSubDisplayAtBottom" +
+                    " lastDisplayType:$mLastDisplayType")
             // @formatter:on
+            cleanDisplayFocusView(displayId)
+
             if (displayId == Display.DEFAULT_DISPLAY) {
-                if (lastDisplayAtBottom && keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (mLastDisplayAtBottom && keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
                     mUiHandler.post {
-                        ScreenController.updateDisplayNaviFocus(true, true)
+                        ScreenController.updateDisplayNaviFocus(
+                            focusable = true,
+                            requestFocus = true,
+                        )
                     }
                 }
             } else if (displayId == ScreenConfig.SECOND_DISPLAY_ID) {
+                if (mLastSubDisplayAtBottom && keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                    mUiHandler.post {
+                        ScreenController.updateSubDisplayNaviFocus(
+                            focusable = true,
+                            requestFocus = true,
+                        )
+                    }
+                }
 
+                if (mLastSubDisplayAtTop && keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                    mUiHandler.post {
+                        ScreenController.updateSubDisplayStatusFocus(
+                            focusable = true,
+                            requestFocus = true,
+                        )
+                    }
+                }
             }
 
         }
@@ -164,10 +263,17 @@ object GlobalDisplayFocusIndicatorManager {
 
         LogUtil.i(TAG, "updateIndicatorInternal viewType:$viewType action:$focusAction" +
                 " displayId:$displayId x:$x y:$y width:$width height$height" +
-                " atTop:$atTop atBottom:$atBottom binder:$messengerBinder")
+                " atTop:$atTop atBottom:$atBottom binder:$messengerBinder" +
+                " lastDisplayType:$mLastDisplayType")
+
+        cleanDisplayFocusView(displayId)
+
+        if (focusAction == ACTION_WINDOW_FOCUS_TRUE) {
+            mWindowFocusView.value = messengerBinder
+        }
 
         if (displayId == Display.DEFAULT_DISPLAY){
-            lastDisplayAtBottom = if (width != 0f && height != 0f) {
+            mLastDisplayAtBottom = if (width != 0f && height != 0f) {
                 atBottom
             } else {
                 false
@@ -180,14 +286,14 @@ object GlobalDisplayFocusIndicatorManager {
             }
 
         } else if (displayId == ScreenConfig.SECOND_DISPLAY_ID) {
-            lastSubDisplayAtBottom = if (width != 0f && height != 0f) {
+            mLastSubDisplayAtBottom = if (width != 0f && height != 0f) {
                 atBottom
             } else {
                 false
             }
 
-            lastSubDisplayAtTop = if (width != 0f && height != 0f) {
-                atBottom
+            mLastSubDisplayAtTop = if (width != 0f && height != 0f) {
+                atTop
             } else {
                 false
             }
@@ -206,24 +312,52 @@ object GlobalDisplayFocusIndicatorManager {
         )
     }
 
-    fun sendMessenger(displayId: Int, msg: Int){
+    fun sendMessenger(displayId: Int, msg: Int) {
         LogUtil.i(TAG, "sendMessenger displayId:$displayId msg:$msg")
         if (displayId == Display.DEFAULT_DISPLAY) {
             var displayType = DefaultProviderManager.getDisplayType(appContext())
-            LogUtil.i(TAG, "sendMessenger displayType:$displayType")
             if (displayType == DISPLAY_TYPE_HVAC) {
                 displayType = DISPLAY_TYPE_SYSTEM
             }
-            mDisplayMessengerMap[displayType]?.let {
-                val targetMessenger = Messenger(it)
-                val message = Message.obtain()
-                message.what = msg
-                kotlin.runCatching {
-                    targetMessenger.send(message)
-                }.onFailure { it.defaultLog(TAG) }
+            if (msg == MSG_REQUEST_FOCUS) {
+                mRequestFocusView.value = mDisplayMessengerMap[displayType]
+            } else {
+                mRequestFocusView.value = null
+                mDisplayMessengerMap[displayType]?.let {
+                    val targetMessenger = Messenger(it)
+                    val message = Message.obtain()
+                    message.what = msg
+                    kotlin.runCatching {
+                        targetMessenger.send(message)
+                    }.onFailure { it.defaultLog(TAG) }
+                }
             }
         } else if (displayId == ScreenConfig.SECOND_DISPLAY_ID) {
+            val subDisplayType = DefaultProviderManager.getSubDisplayType(appContext())
+            LogUtil.i(TAG, "sendMessenger subDisplayType:$subDisplayType")
+            if (msg == MSG_REQUEST_FOCUS) {
+                mRequestFocusView.value = mSubDisplayMessengerMap[subDisplayType]
+            } else {
+                mRequestFocusView.value = null
+                mSubDisplayMessengerMap[subDisplayType]?.let {
+                    val targetMessenger = Messenger(it)
+                    val message = Message.obtain()
+                    message.what = msg
+                    kotlin.runCatching {
+                        targetMessenger.send(message)
+                    }.onFailure { it.defaultLog(TAG) }
+                }
+            }
+        }
+    }
 
+    fun setRequestSystemFocusView(displayId: Int, type: Int) {
+        LogUtil.i(TAG, "setRequestSystemFocusView displayId:$displayId type:$type")
+        mRequestSystemFocusViewType.value = type
+        if (displayId == Display.DEFAULT_DISPLAY) {
+            mRequestSystemFocusView.value = mDisplayMessengerMap[type]
+        } else if (displayId == ScreenConfig.SECOND_DISPLAY_ID) {
+            mRequestSystemFocusView.value = mSubDisplayMessengerMap[type]
         }
     }
 
@@ -253,6 +387,53 @@ object GlobalDisplayFocusIndicatorManager {
     init {
         registerSystemPropChangedCallback()
         loadSystemPropFeature()
+        mCustomScope.launch {
+            launch {
+                combine(
+                    mWindowFocusView,
+                    mRequestFocusView,
+                ) { windowFocus, requestFocus ->
+                    Pair(windowFocus, requestFocus)
+                }.collectLatest {
+                    LogUtil.i(TAG, "windowFocusView request:$it")
+                    // 获得window focus，请求获取焦点的view才能去请求焦点
+                    if (it.first != null && it.first == it.second) {
+                        val targetMessenger = Messenger(it.second)
+                        val message = Message.obtain()
+                        message.what = MSG_REQUEST_FOCUS
+                        kotlin.runCatching {
+                            targetMessenger.send(message)
+                        }.onFailure { it.defaultLog(TAG) }
+                        mRequestFocusView.value = null
+                    }
+                }
+            }
+
+            launch {
+                combine(
+                    mWindowFocusView,
+                    mRequestSystemFocusView,
+                ) { windowFocus, requestFocus ->
+                    Pair(windowFocus, requestFocus)
+                }.collectLatest {
+                    LogUtil.i(TAG, "windowFocusView request system ui:$it")
+                    if (it.first != null && it.first == it.second) {
+                        mUiHandler.post{
+                            when (mRequestSystemFocusViewType.value) {
+                                DISPLAY_TYPE_NAVIGATION_BAR ->
+                                    ScreenController.requestDisplayNaviFocus()
+                                SUB_DISPLAY_TYPE_STATUS_BAR ->
+                                    ScreenController.requestSubDisplayStatusFocus()
+                                SUB_DISPLAY_TYPE_NAVIGATION_BAR->
+                                    ScreenController.requestSubDisplayNaviFocus()
+                            }
+                            mRequestSystemFocusView.value = null
+                            mRequestSystemFocusViewType.value = DISPLAY_TYPE_NONE
+                        }
+                    }
+                }
+            }
+        }
     }
 
 }
