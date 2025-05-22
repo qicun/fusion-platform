@@ -20,6 +20,7 @@ import android.view.View
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import com.raite.crcc.common.focus.FocusManager
+import com.raite.crcc.common.util.LogUtil
 import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
@@ -110,7 +111,7 @@ class NavigationBarView(
             mRootView.findViewById<View>(id).setOnClickListener(this)
             mRootView.findViewById<View>(id).setOnKeyListener(this)
         }
-        initAcTempLongClick()
+        initAcTempClick()
         updateCarriage(mViewModel.getCarriageSelect().nameRes)
         updateTemp()
         updateSelectItemByState(DisplayState.fromTypeId(mViewModel.getDisplayTypeSelect()))
@@ -157,25 +158,24 @@ class NavigationBarView(
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    private fun initAcTempLongClick() {
+    private fun initAcTempClick() {
         mBind.tempUpBtn.setRaiteOnLongClickListener {
-
-        }
-        mBind.tempUpBtn.setOnTouchListener { _, event ->
-            if (event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_CANCEL) {
-
-            }
-            false
+            LogUtil.d(TAG, "tempUpBtn longClick")
+            mViewModel.autoTurnUpTemp()
         }
         mBind.tempDownBtn.setRaiteOnLongClickListener {
-
+            LogUtil.d(TAG, "tempDownBtn longClick")
+            mViewModel.autoTurnDownTemp()
         }
-        mBind.tempDownBtn.setOnTouchListener { _, event ->
-            if (event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_CANCEL) {
-
+        val tl = View.OnTouchListener { p0, p1 ->
+            if (p1.action == MotionEvent.ACTION_UP ||
+                p1.action == MotionEvent.ACTION_CANCEL) {
+                mViewModel.cancelAutoTurnTemp()
             }
             false
         }
+        mBind.tempUpBtn.setOnTouchListener(tl)
+        mBind.tempDownBtn.setOnTouchListener(tl)
     }
 
     override fun onClick(v: View) {

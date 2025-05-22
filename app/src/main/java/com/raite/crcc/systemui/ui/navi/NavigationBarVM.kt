@@ -14,6 +14,7 @@ import android.os.Looper
 import android.view.Display
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.raite.crcc.common.util.LogUtil
 import com.raite.crcc.systemui.App
 import com.raite.crcc.systemui.config.CctvConfig
 import com.raite.crcc.systemui.config.DisplayType
@@ -37,6 +38,8 @@ import com.raite.crcc.systemui.utils.SingleLiveData
 import com.raite.crcc.systemui.utils.Tools
 import com.raite.crcc.systemui.utils.getGlobalInt
 import com.raite.crcc.systemui.utils.getUseLevelUri
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -84,7 +87,7 @@ class NavigationBarVM : ViewModel() {
     private var mTemperatureT = HVAC_DEFAULT_TEMP
     private var mTemperatureMC2 = HVAC_DEFAULT_TEMP
     private var mTemperature = HVAC_DEFAULT_TEMP
-    private var mTemperatureOffset = 0.5f
+    private val mTemperatureOffset = 0.5f
 
     //选中的车厢
     private var mCarriageSelect : CarriageState = CarriageState.MC1
@@ -167,6 +170,44 @@ class NavigationBarVM : ViewModel() {
      */
     fun turnUpTemp() {
         setTemp(mTemperature + mTemperatureOffset)
+    }
+
+    /**
+     * 长按自动调节温度-
+     */
+    fun autoTurnDownTemp() {
+        autoTurnTemp(-mTemperatureOffset)
+    }
+
+    /**
+     * 长按自动调节温度+
+     */
+    fun autoTurnUpTemp() {
+        autoTurnTemp(mTemperatureOffset)
+    }
+
+    private val AUTO_INTERVAL = 200L //自旋间隔，毫秒
+    private var mInterval = AUTO_INTERVAL
+    private var mAutoTurnTempJob: Job? = null
+    private fun autoTurnTemp(temperatureOffset: Float) {
+        LogUtil.d(TAG, "autoTurnTemp: $temperatureOffset")
+        mAutoTurnTempJob = viewModelScope.launch {
+            while (mTemperature in getTemperatureLow()..getTemperatureHi()) {
+                setTemp(mTemperature + temperatureOffset)
+                //每次自旋间隔递减(加速效果)，最小间隔50毫秒
+                mInterval = (mInterval * 0.9).toLong().coerceAtLeast(50L)
+                delay(mInterval)
+            }
+        }
+    }
+
+    /**
+     * 取消自动调节
+     */
+    fun cancelAutoTurnTemp() {
+        LogUtil.d(TAG, "cancelAutoTurnTemp")
+        mAutoTurnTempJob?.cancel()
+        mInterval = AUTO_INTERVAL
     }
 
     /**
@@ -279,7 +320,6 @@ class NavigationBarVM : ViewModel() {
                 getProviderChangeUri(key), false, observer
             )
         }
-        mContext.contentResolver.registerContentObserver(getUseLevelUri(), false, mUseLevelObserver)
         checkDisplayProvider()
         checkSubDisplayProvider()
         checkCarriageProvider()
