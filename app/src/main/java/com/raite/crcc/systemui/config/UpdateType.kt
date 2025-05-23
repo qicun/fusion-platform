@@ -38,4 +38,10 @@ object UpdateType {
 
     /** 用户名称 */
     const val UPDATE_TYPE_USE_NAME = 8
+
+    /** 室外温度 */
+    const val UPDATE_TYPE_EXTERNAL_TEMP = 9
+
+    /** 列车号 */
+    const val UPDATE_TYPE_TRAIN_NUM = 10
 }

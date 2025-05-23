@@ -161,9 +161,9 @@
     <string name="carriage_t_def">T</string>
     <string name="carriage_mc2_def">MC2</string>
 
-    <string name="str_status_bar_temp_des">28℃</string>
+    <string name="str_status_bar_temp_des">%1$s°C</string>
     <string name="str_status_bar_current_station_des">许各寨</string>
-    <string name="str_status_bar_train_num_des">T34</string>
+    <string name="str_status_bar_train_num_des">T%1$s</string>
     <string name="str_status_bar_next_station_des">唐山站西</string>
     <string name="str_status_bar_terminal_des">唐山北站</string>
 

@@ -15,6 +15,8 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.raite.crcc.cluster.data.drive.DriveManagerService
 import com.raite.crcc.systemui.App
 import com.raite.crcc.systemui.config.CctvConfig
 import com.raite.crcc.systemui.config.UpdateType
@@ -29,6 +31,8 @@ import com.raite.crcc.systemui.utils.getTimeFormatUri
 import com.raite.crcc.systemui.utils.getUseLoginUri
 import com.raite.crcc.systemui.utils.getUseNameUri
 import com.raite.crcc.systemui.utils.logi
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 
 /**
@@ -40,6 +44,8 @@ open class StatusBarVM : ViewModel() {
     private var mContext = App.mContext
     private var mLastTime: String = Dates().getTimeFormat()
     protected var mLiveData: SingleLiveData<StatusBarInfo> = SingleLiveData()
+    protected var mTempLiveData: SingleLiveData<StatusBarInfo> = SingleLiveData()
+    protected var mTrainNumLiveData: SingleLiveData<StatusBarInfo> = SingleLiveData()
     protected val sLiveData by lazy { SingleLiveData<StatusBarInfo>().apply {
         postValue(StatusBarInfo(UpdateType.UPDATE_TYPE_TIME, time = mLastTime))
     } }
@@ -55,23 +61,9 @@ open class StatusBarVM : ViewModel() {
         private const val TAG = "StatusBarVM"
     }
 
-    init {
-        registerTimeReceiver()
-        checkUserLogin()
-        mContext.contentResolver.registerContentObserver(
-            getUseLoginUri(),
-            false,
-            mUserLoginObserver
-        )
-        mContext.contentResolver.registerContentObserver(getUseNameUri(), false, mUserNameObserver)
-        mContext.contentResolver.registerContentObserver(
-            getTimeFormatUri(),
-            false,
-            mDateFormatObserver
-        )
-    }
-
     fun getLiveData(): SingleLiveData<StatusBarInfo> = mLiveData
+    fun getTempLiveData(): SingleLiveData<StatusBarInfo> = mTempLiveData
+    fun getTrainNumLiveData(): SingleLiveData<StatusBarInfo> = mTrainNumLiveData
     fun getSingleLiveData(): SingleLiveData<StatusBarInfo> = sLiveData
 
     private fun registerTimeReceiver() {
@@ -167,6 +159,50 @@ open class StatusBarVM : ViewModel() {
                 key = CctvConfig.CCTV_KEY_USE_LOGIN_TYPE,
                 value = CctvConfig.CCTV_VALUE_USE_LOGIN_TYPE
             )
+        }
+    }
+
+    init {
+        registerTimeReceiver()
+        checkUserLogin()
+        mContext.contentResolver.registerContentObserver(
+            getUseLoginUri(),
+            false,
+            mUserLoginObserver
+        )
+        mContext.contentResolver.registerContentObserver(getUseNameUri(), false, mUserNameObserver)
+        mContext.contentResolver.registerContentObserver(
+            getTimeFormatUri(),
+            false,
+            mDateFormatObserver
+        )
+
+        viewModelScope.launch {
+            launch {
+                DriveManagerService.car2ExternalTempCarProp.propOps.read.collectLatest {
+                    val temp = it.value?.value ?: 0f
+                    Plog.i(TAG, "car2ExternalTempCarProp temp:$temp")
+                    mTempLiveData.setValue(
+                        StatusBarInfo(
+                            UpdateType.UPDATE_TYPE_EXTERNAL_TEMP,
+                            value5 = temp.toString()
+                        )
+                    )
+                }
+            }
+
+            launch {
+                DriveManagerService.trainNumCarProp.propOps.read.collectLatest {
+                    val trainNum = it.value?.value ?: 0
+                    Plog.i(TAG, "car2ExternalTempCarProp trainNum:$trainNum")
+                    mTrainNumLiveData.setValue(
+                        StatusBarInfo(
+                            UpdateType.UPDATE_TYPE_TRAIN_NUM,
+                            value5 = trainNum.toString()
+                        )
+                    )
+                }
+            }
         }
     }
 }

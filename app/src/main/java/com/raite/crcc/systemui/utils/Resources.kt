@@ -28,6 +28,10 @@ fun getString(@StringRes res: Int): String {
     return App.mContext.resources.getString(res)
 }
 
+fun getString(@StringRes res: Int, content: String): String {
+    return App.mContext.resources.getString(res, content)
+}
+
 @UiContext
 fun Context.getRaiteString(@StringRes res: Int): String {
     return this.resources.getString(res)
