@@ -48,10 +48,11 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
+        android:id="@+id/tvCurrentStationName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="@string/str_status_bar_current_station_des"
+        android:text=""
         android:textColor="@color/white"
         android:textSize="@dimen/status_bar_text_size"
         android:layout_marginStart="10dp"
@@ -95,10 +96,11 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
+        android:id="@+id/tvNextStationName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="@string/str_status_bar_next_station_des"
+        android:text=""
         android:textColor="@color/white"
         android:textSize="@dimen/status_bar_text_size"
         android:layout_marginStart="10dp"
@@ -120,10 +122,11 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
+        android:id="@+id/tvTerminalName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="@string/str_status_bar_terminal_des"
+        android:text=""
         android:textColor="@color/white"
         android:textSize="@dimen/status_bar_text_size"
         android:layout_marginStart="10dp"

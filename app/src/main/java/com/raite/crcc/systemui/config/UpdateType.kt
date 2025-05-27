@@ -44,4 +44,13 @@ object UpdateType {
 
     /** 列车号 */
     const val UPDATE_TYPE_TRAIN_NUM = 10
+
+    /** 终点站名称 */
+    const val UPDATE_TYPE_TERMINAL_STATION_NAME = 11
+
+    /** 当前站名称 */
+    const val UPDATE_TYPE_CURRENT_STATION_NAME = 12
+
+    /** 下一站名称 */
+    const val UPDATE_TYPE_NEXT_STATION_NAME = 13
 }

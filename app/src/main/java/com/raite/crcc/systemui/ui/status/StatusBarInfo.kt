@@ -15,6 +15,9 @@ import com.raite.crcc.systemui.config.UpdateType.UPDATE_TYPE_NONE
  * @Description
  * mUpdateType 更新类型
  * resId 跟新的资源ID
+ * terminalStationName 终点站名称
+ * currentStationName 当前站名称
+ * nextStationName 下一站名称
  */
 data class StatusBarInfo(
     var updateType: Int = UPDATE_TYPE_NONE,
@@ -24,5 +27,6 @@ data class StatusBarInfo(
     var value2: Int = 0,
     var value3: Int = 0,
     var value4: Int = 0,
-    var value5: String = ""
+    var value5: String = "",
+    var value6: String = ""
 )

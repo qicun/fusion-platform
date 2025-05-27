@@ -17,6 +17,7 @@ import android.os.Looper
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.raite.crcc.cluster.data.drive.DriveManagerService
+import com.raite.crcc.cluster.data.line.LineManagerService
 import com.raite.crcc.systemui.App
 import com.raite.crcc.systemui.config.CctvConfig
 import com.raite.crcc.systemui.config.UpdateType
@@ -34,6 +35,7 @@ import com.raite.crcc.systemui.utils.getUserNameUri
 import com.raite.crcc.systemui.utils.logi
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 import org.greenrobot.eventbus.EventBus
 
 /**
@@ -171,6 +173,13 @@ open class StatusBarVM : ViewModel() {
         }
     }
 
+    private fun updateStationName(type: Int, name: String) {
+        sLiveData.postValue(StatusBarInfo(
+            updateType = type,
+            value6 = name
+        ))
+    }
+
     init {
         registerTimeReceiver()
         checkUserLogin()
@@ -217,6 +226,30 @@ open class StatusBarVM : ViewModel() {
                     )
                 }
             }
+
+            launch {
+                LineManagerService.terminalStationName.collectLatest {
+                    updateStationName(UpdateType.UPDATE_TYPE_TERMINAL_STATION_NAME, it)
+                }
+            }
+
+            launch {
+                LineManagerService.currentStationName.collectLatest {
+                    updateStationName(UpdateType.UPDATE_TYPE_CURRENT_STATION_NAME, it)
+                }
+            }
+
+            launch {
+                LineManagerService.nextStationName.collectLatest {
+                    updateStationName(UpdateType.UPDATE_TYPE_NEXT_STATION_NAME, it)
+                }
+            }
+            LineManagerService.pis1TerminalStationCarProp
+            LineManagerService.pis2TerminalStationCarProp
+            LineManagerService.pis1CurrentStationCarProp
+            LineManagerService.pis2CurrentStationCarProp
+            LineManagerService.pis1NextStationCarProp
+            LineManagerService.pis2NextStationCarProp
         }
     }
 }

@@ -58,8 +58,9 @@ class StatusBarView(
      * 回调状态
      */
     private val observer =
-        Observer { (updateType, resId, time, v1, v2, v3, v4, v5): StatusBarInfo ->
-            Plog.i(TAG, "updateType = $updateType,resid:$resId v1:$v1 v2:$v2 v3:$v3 v4:$v4 v5:$v5")
+        Observer { (updateType, resId, time, v1, v2, v3, v4, v5, v6): StatusBarInfo ->
+            Plog.i(TAG, "updateType = $updateType,resid:$resId v1:$v1 v2:$v2 v3:$v3 v4:$v4 "
+                    + "v5:$v5 v6:$v6")
             when (updateType) {
                 UpdateType.UPDATE_TYPE_USER_LOGIN,
                 UpdateType.UPDATE_TYPE_USER_NAME,
@@ -67,6 +68,9 @@ class StatusBarView(
                 UpdateType.UPDATE_TYPE_TIME -> updateTimeUi(time)
                 UpdateType.UPDATE_TYPE_EXTERNAL_TEMP -> updateTempUi(v5)
                 UpdateType.UPDATE_TYPE_TRAIN_NUM -> updateTrainNumUi(v5)
+                UpdateType.UPDATE_TYPE_TERMINAL_STATION_NAME,
+                UpdateType.UPDATE_TYPE_CURRENT_STATION_NAME,
+                UpdateType.UPDATE_TYPE_NEXT_STATION_NAME -> updateStationName(updateType, v6)
             }
         }
 
@@ -134,6 +138,14 @@ class StatusBarView(
 
     private fun updateTrainNumUi(trainNum: String) {
         mBind.ivTrainNum.text = getString(R.string.str_status_bar_train_num_des, trainNum)
+    }
+
+    private fun updateStationName(type: Int, name: String) {
+        when (type) {
+            UpdateType.UPDATE_TYPE_TERMINAL_STATION_NAME -> mBind.tvTerminalName.text = name
+            UpdateType.UPDATE_TYPE_CURRENT_STATION_NAME -> mBind.tvCurrentStationName.text = name
+            UpdateType.UPDATE_TYPE_NEXT_STATION_NAME -> mBind.tvNextStationName.text = name
+        }
     }
 
     override fun onConfigurationChanged(configuration: Configuration) = changeStatusBarSkin()
