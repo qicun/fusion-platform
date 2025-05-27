@@ -266,10 +266,9 @@ object GlobalDisplayFocusIndicatorManager {
                 " atTop:$atTop atBottom:$atBottom binder:$messengerBinder" +
                 " lastDisplayType:$mLastDisplayType")
 
-        cleanDisplayFocusView(displayId)
-
         if (focusAction == ACTION_WINDOW_FOCUS_TRUE) {
             mWindowFocusView.value = messengerBinder
+            cleanDisplayFocusView(displayId)
         }
 
         if (displayId == Display.DEFAULT_DISPLAY){
@@ -279,10 +278,8 @@ object GlobalDisplayFocusIndicatorManager {
                 false
             }
 
-            if (viewType != DISPLAY_TYPE_NONE) {
-                if (mDisplayMessengerMap[viewType] == null){
-                    mDisplayMessengerMap[viewType] = messengerBinder
-                }
+            if (viewType != DISPLAY_TYPE_NONE && focusAction == ACTION_WINDOW_FOCUS_TRUE) {
+                mDisplayMessengerMap[viewType] = messengerBinder
             }
 
         } else if (displayId == ScreenConfig.SECOND_DISPLAY_ID) {
@@ -298,10 +295,8 @@ object GlobalDisplayFocusIndicatorManager {
                 false
             }
 
-            if (viewType != DISPLAY_TYPE_NONE) {
-                if (mSubDisplayMessengerMap[viewType] == null){
-                    mSubDisplayMessengerMap[viewType] = messengerBinder
-                }
+            if (viewType != DISPLAY_TYPE_NONE && focusAction == ACTION_WINDOW_FOCUS_TRUE) {
+                mSubDisplayMessengerMap[viewType] = messengerBinder
             }
         }
 

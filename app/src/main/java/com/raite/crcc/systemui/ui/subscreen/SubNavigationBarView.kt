@@ -119,6 +119,7 @@ class SubNavigationBarView(
 
     override fun onClick(v: View) {
         updateSelectItemState(SubDisplayState.fromViewId(v.id))
+        ScreenController.updateSubDisplayStatusFocus(false)
         ScreenController.updateSubDisplayNaviFocus(true)
         when (v.id) {
             R.id.cameraBtn -> goCctvCamera()
