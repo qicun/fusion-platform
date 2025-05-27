@@ -14,6 +14,7 @@ import android.os.Looper
 import android.view.Display
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.raite.crcc.cluster.data.drive.DriveManagerService
 import com.raite.crcc.common.util.LogUtil
 import com.raite.crcc.systemui.App
 import com.raite.crcc.systemui.config.CctvConfig
@@ -23,10 +24,12 @@ import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.config.UserConfig
 import com.raite.crcc.systemui.data.hvac.HvacManagerService
 import com.raite.crcc.systemui.data.hvac.HvacManagerService.HVAC_DEFAULT_TEMP
+import com.raite.crcc.systemui.data.hvac.HvacManagerService.HVAC_DEFAULT_TEMP_MIN
 import com.raite.crcc.systemui.data.type.CarriageState
 import com.raite.crcc.systemui.data.type.DisplayState
+import com.raite.crcc.systemui.data.type.HvacCarriageMode
 import com.raite.crcc.systemui.data.type.SubDisplayState
-import com.raite.crcc.systemui.provider.DefaultProviderContract.KEY_CARRIAGE_TYPE
+import com.raite.crcc.systemui.data.type.fixTemperature
 import com.raite.crcc.systemui.provider.DefaultProviderContract.KEY_DISPLAY_TYPE
 import com.raite.crcc.systemui.provider.DefaultProviderContract.KEY_SUB_DISPLAY_TYPE
 import com.raite.crcc.systemui.provider.DefaultProviderContract.getProviderChangeUri
@@ -72,9 +75,6 @@ class NavigationBarVM : ViewModel() {
         },
         KEY_SUB_DISPLAY_TYPE to object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) = checkSubDisplayProvider()
-        },
-        KEY_CARRIAGE_TYPE to object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) = checkCarriageProvider()
         }
     )
 
@@ -99,6 +99,24 @@ class NavigationBarVM : ViewModel() {
         CarriageState.MC2,
         CarriageState.ALL,
     )
+
+    /**
+     * 1车空调模式
+     */
+    private var mHvacModeCar1State: HvacCarriageMode? =
+        HvacManagerService.hvacModeCar1Prop.propOps.read.value.value?.value
+
+    /**
+     * 2车空调模式
+     */
+    private var mHvacModeCar2State: HvacCarriageMode? =
+        HvacManagerService.hvacModeCar2Prop.propOps.read.value.value?.value
+
+    /**
+     * 2车空调模式
+     */
+    private var mHvacModeCar3State: HvacCarriageMode? =
+        HvacManagerService.hvacModeCar3Prop.propOps.read.value.value?.value
 
     /**
      * 调节车厢 -
@@ -129,13 +147,15 @@ class NavigationBarVM : ViewModel() {
      */
     private fun setCarriage(){
         updateCarriage()
-        DefaultProviderManager.setCarriageType(mContext, mCarriageSelect.typeId)
+//        DefaultProviderManager.setCarriageType(mContext, mCarriageSelect.typeId)
+        HvacManagerService.setHvacControlMode(mCarriageSelect)
     }
 
     /**
      * 设置选中的车厢和对应温度
      */
     private fun updateCarriage(){
+        LogUtil.d(TAG, "updateCarriage, mCarriageSelIndex: $mCarriageSelIndex")
         if (mCarriageSelIndex >= 0 && mCarriageSelIndex<= mCarriageList.size - 1) {
             mCarriageSelect = mCarriageList[mCarriageSelIndex]
         } else {
@@ -192,7 +212,7 @@ class NavigationBarVM : ViewModel() {
     private fun autoTurnTemp(temperatureOffset: Float) {
         LogUtil.d(TAG, "autoTurnTemp: $temperatureOffset")
         mAutoTurnTempJob = viewModelScope.launch {
-            while (mTemperature in getTemperatureLow()..getTemperatureHi()) {
+            while (true) {
                 setTemp(mTemperature + temperatureOffset)
                 //每次自旋间隔递减(加速效果)，最小间隔50毫秒
                 mInterval = (mInterval * 0.9).toLong().coerceAtLeast(50L)
@@ -214,23 +234,34 @@ class NavigationBarVM : ViewModel() {
      * 设置温度
      */
     private fun setTemp(temp: Float){
-        Plog.i(TAG,  "setTemp mTemperature:$mTemperature")
-        val tempCheck = checkTemperature(temp)
+        val tempCheck = temp.coerceAtLeast(14F).coerceAtMost(28F)
+        Plog.i(TAG,  "setTemp, mTemperature:$mTemperature"
+                + ", mCarriageSelect: $mCarriageSelect"
+                + ", tempCheck: $tempCheck")
         if (mTemperature != tempCheck) {
             mTemperature = tempCheck
             mLiveData.setValue(NaviBarInfo(UpdateType.UPDATE_TYPE_TEMPERATURE))
-            HvacManagerService.setCurrentZoneTemperature(mCarriageSelect, mTemperature)
-        }
-    }
 
-    private fun checkTemperature(temp: Float): Float {
-        if (temp < getTemperatureLow()) {
-            return getTemperatureLow()
+            var tempFix = 0F
+            when (mCarriageSelect) {
+                is CarriageState.MC1 -> {
+                    tempFix = mHvacModeCar1State.fixTemperature(tempCheck)
+                    mTemperatureMC1 = tempFix
+                }
+                is CarriageState.T -> {
+                    tempFix = mHvacModeCar2State.fixTemperature(temp)
+                    mTemperatureT = tempFix
+                }
+                is CarriageState.MC2 -> {
+                    tempFix = mHvacModeCar3State.fixTemperature(temp)
+                    mTemperatureMC2 = tempFix
+                }
+                else -> {
+                    // not update
+                }
+            }
+            HvacManagerService.setCurrentZoneTemperature(mCarriageSelect, tempFix)
         }
-        if (temp > getTemperatureHi()) {
-            return getTemperatureHi()
-        }
-        return temp
     }
 
     fun getDisplayTypeSelect() = mSelectDisplayType
@@ -241,9 +272,19 @@ class NavigationBarVM : ViewModel() {
 
     fun getTemperature() = mTemperature
 
-    fun getTemperatureHi() = 50.0F
+    fun getTemperatureHi() = when (mCarriageSelect) {
+        is CarriageState.MC1 -> mHvacModeCar1State?.tempMax?: HVAC_DEFAULT_TEMP
+        is CarriageState.T -> mHvacModeCar2State?.tempMax?: HVAC_DEFAULT_TEMP
+        is CarriageState.MC2 -> mHvacModeCar3State?.tempMax?: HVAC_DEFAULT_TEMP
+        else -> HVAC_DEFAULT_TEMP
+    }
 
-    fun getTemperatureLow() = 0.0f
+    fun getTemperatureLow() = when (mCarriageSelect) {
+        is CarriageState.MC1 -> mHvacModeCar1State?.tempMin?: HVAC_DEFAULT_TEMP_MIN
+        is CarriageState.T -> mHvacModeCar2State?.tempMin?: HVAC_DEFAULT_TEMP_MIN
+        is CarriageState.MC2 -> mHvacModeCar3State?.tempMin?: HVAC_DEFAULT_TEMP_MIN
+        else -> HVAC_DEFAULT_TEMP_MIN
+    }
 
     fun goHome(displayId: Int) {
         KeyEventUtil.backHome(displayId)
@@ -303,17 +344,6 @@ class NavigationBarVM : ViewModel() {
         }
     }
 
-    private fun checkCarriageProvider() {
-        val newCarriageTypeIndex = DefaultProviderManager.getCarriageType(mContext) - 1
-        Plog.i(TAG, "checkCarriageProvider mCarriageSelIndex:$mCarriageSelIndex "
-                + "newCarriageTypeIndex:$newCarriageTypeIndex")
-
-        if (mCarriageSelIndex != newCarriageTypeIndex) {
-            mCarriageSelIndex = newCarriageTypeIndex
-            updateCarriage()
-        }
-    }
-
     init{
         mObserverMaps.forEach { (key, observer) ->
             mContext.contentResolver.registerContentObserver(
@@ -327,11 +357,25 @@ class NavigationBarVM : ViewModel() {
         )
         checkDisplayProvider()
         checkSubDisplayProvider()
-        checkCarriageProvider()
         viewModelScope.launch {
+            DriveManagerService.car1AsMainCarriageCarProp
+
             launch {
-                HvacManagerService.passengerZoneTempRow1CarProp.propOps.read.collectLatest {
-                    Plog.i(TAG,  "passengerZoneTempRow1CarProp collectLatest:$it")
+                HvacManagerService.hvacControlModeCarProp.propOps.read.collectLatest {
+                    val newCarriageTypeIndex = (it.value?.value?: 0) - 1
+                    Plog.i(TAG, "hvacControlModeCarProp collectLatest:$it"
+                            + ", mCarriageSelIndex:$mCarriageSelIndex"
+                            + ", newCarriageTypeIndex:$newCarriageTypeIndex")
+                    if (mCarriageSelIndex != newCarriageTypeIndex) {
+                        mCarriageSelIndex = newCarriageTypeIndex
+                        updateCarriage()
+                    }
+                }
+            }
+
+            launch {
+                HvacManagerService.hvacTemp10UWCar1Prop.propOps.read.collectLatest {
+                    Plog.i(TAG,  "hvacTemp10UWCar1Prop collectLatest:$it")
                     mTemperatureMC1 = it.value?.value ?: HVAC_DEFAULT_TEMP
                     if (mCarriageSelect == CarriageState.MC1 && mTemperature != mTemperatureMC1) {
                         mTemperature = mTemperatureMC1
@@ -341,8 +385,8 @@ class NavigationBarVM : ViewModel() {
             }
 
             launch {
-                HvacManagerService.passengerZoneTempRow2CarProp.propOps.read.collectLatest {
-                    Plog.i(TAG,  "passengerZoneTempRow2CarProp collectLatest:$it")
+                HvacManagerService.hvacTemp10UWCar2Prop.propOps.read.collectLatest {
+                    Plog.i(TAG,  "hvacTemp10UWCar2Prop collectLatest:$it")
                     mTemperatureT = it.value?.value ?: HVAC_DEFAULT_TEMP
                     if (mCarriageSelect == CarriageState.T && mTemperature != mTemperatureT) {
                         mTemperature = mTemperatureT
@@ -352,13 +396,34 @@ class NavigationBarVM : ViewModel() {
             }
 
             launch {
-                HvacManagerService.passengerZoneTempRow3CarProp.propOps.read.collectLatest {
-                    Plog.i(TAG,  "passengerZoneTempRow3CarProp collectLatest:$it")
+                HvacManagerService.hvacTemp10UWCar3Prop.propOps.read.collectLatest {
+                    Plog.i(TAG,  "hvacTemp10UWCar3Prop collectLatest:$it")
                     mTemperatureMC2 = it.value?.value ?: HVAC_DEFAULT_TEMP
                     if (mCarriageSelect == CarriageState.MC2 && mTemperature != mTemperatureMC2) {
                         mTemperature = mTemperatureMC2
                         mLiveData.setValue(NaviBarInfo(UpdateType.UPDATE_TYPE_TEMPERATURE))
                     }
+                }
+            }
+
+            launch {
+                HvacManagerService.hvacModeCar1Prop.propOps.read.collectLatest {
+                    LogUtil.d(TAG, "hvacModeCar1Prop collectLatest:$it")
+                    mHvacModeCar1State = it.value?.value
+                }
+            }
+
+            launch {
+                HvacManagerService.hvacModeCar2Prop.propOps.read.collectLatest {
+                    LogUtil.d(TAG, "hvacModeCar2Prop collectLatest:$it")
+                    mHvacModeCar2State = it.value?.value
+                }
+            }
+
+            launch {
+                HvacManagerService.hvacModeCar3Prop.propOps.read.collectLatest {
+                    LogUtil.d(TAG, "hvacModeCar3Prop collectLatest:$it")
+                    mHvacModeCar3State = it.value?.value
                 }
             }
         }
