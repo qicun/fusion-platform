@@ -28,8 +28,9 @@ import com.raite.crcc.systemui.utils.SingleLiveData
 import com.raite.crcc.systemui.utils.Tools
 import com.raite.crcc.systemui.utils.getGlobalInt
 import com.raite.crcc.systemui.utils.getTimeFormatUri
-import com.raite.crcc.systemui.utils.getUseLoginUri
-import com.raite.crcc.systemui.utils.getUseNameUri
+import com.raite.crcc.systemui.utils.getUserLevelUri
+import com.raite.crcc.systemui.utils.getUserLoginUri
+import com.raite.crcc.systemui.utils.getUserNameUri
 import com.raite.crcc.systemui.utils.logi
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -53,6 +54,7 @@ open class StatusBarVM : ViewModel() {
     private val mMainHandler: Handler = Handler(Looper.getMainLooper())
     private val mUserLoginObserver: UserLoginObserver = UserLoginObserver()
     private val mUserNameObserver: UserNameObserver = UserNameObserver()
+    private val mUserLevelObserver: UserLevelObserver = UserLevelObserver()
     private val mDateFormatObserver: DateFormatObserver = DateFormatObserver()
     private var isCarLinked = false
     private var mIsLogin = false
@@ -93,7 +95,7 @@ open class StatusBarVM : ViewModel() {
         Plog.i(TAG, "checkUserLogin $mIsLogin")
         mLiveData.setValue(
             StatusBarInfo(
-                UpdateType.UPDATE_TYPE_USE_LOGIN,
+                UpdateType.UPDATE_TYPE_USER_LOGIN,
                 value1 = mIsLogin
             )
         )
@@ -117,17 +119,23 @@ open class StatusBarVM : ViewModel() {
         )
     }
 
-    inner class UserLoginObserver : ContentObserver(Handler(Looper.getMainLooper())) {
+    inner class UserLoginObserver : ContentObserver(mMainHandler) {
         override fun onChange(selfChange: Boolean) = checkUserLogin()
     }
 
-    inner class UserNameObserver : ContentObserver(Handler(Looper.getMainLooper())) {
+    inner class UserNameObserver : ContentObserver(mMainHandler) {
         override fun onChange(selfChange: Boolean) {
-            mLiveData.setValue(StatusBarInfo(UpdateType.UPDATE_TYPE_USE_NAME))
+            mLiveData.setValue(StatusBarInfo(UpdateType.UPDATE_TYPE_USER_NAME))
         }
     }
 
-    inner class DateFormatObserver : ContentObserver(Handler(Looper.getMainLooper())) {
+    inner class UserLevelObserver : ContentObserver(mMainHandler) {
+        override fun onChange(selfChange: Boolean) {
+            mLiveData.setValue(StatusBarInfo(UpdateType.UPDATE_TYPE_USER_LEVEL))
+        }
+    }
+
+    inner class DateFormatObserver : ContentObserver(mMainHandler) {
         override fun onChange(selfChange: Boolean) = checkTime()
     }
 
@@ -146,6 +154,7 @@ open class StatusBarVM : ViewModel() {
         mContext.unregisterReceiver(mTimeReceiver)
         mContext.contentResolver.unregisterContentObserver(mUserLoginObserver)
         mContext.contentResolver.unregisterContentObserver(mUserNameObserver)
+        mContext.contentResolver.unregisterContentObserver(mUserLevelObserver)
         mContext.contentResolver.unregisterContentObserver(mDateFormatObserver)
     }
 
@@ -166,11 +175,16 @@ open class StatusBarVM : ViewModel() {
         registerTimeReceiver()
         checkUserLogin()
         mContext.contentResolver.registerContentObserver(
-            getUseLoginUri(),
+            getUserLoginUri(),
             false,
             mUserLoginObserver
         )
-        mContext.contentResolver.registerContentObserver(getUseNameUri(), false, mUserNameObserver)
+        mContext.contentResolver.registerContentObserver(getUserNameUri(), false, mUserNameObserver)
+        mContext.contentResolver.registerContentObserver(
+            getUserLevelUri(),
+            false,
+            mUserLevelObserver
+        )
         mContext.contentResolver.registerContentObserver(
             getTimeFormatUri(),
             false,

@@ -37,7 +37,7 @@ import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.SingleLiveData
 import com.raite.crcc.systemui.utils.Tools
 import com.raite.crcc.systemui.utils.getGlobalInt
-import com.raite.crcc.systemui.utils.getUseLevelUri
+import com.raite.crcc.systemui.utils.getUserLevelUri
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -55,7 +55,7 @@ class NavigationBarVM : ViewModel() {
     }
     private var mLiveData: SingleLiveData<NaviBarInfo> = SingleLiveData()
     private var mSubLiveData: SingleLiveData<SubNaviBarInfo> = SingleLiveData()
-    private val mUseLevelObserver: UseLevelObserver = UseLevelObserver()
+    private val mUserLevelObserver: UserLevelObserver = UserLevelObserver()
     private var mHvacWindowShow = false
     private var mHvacSubWindowShow = false
     private var mContext = App.mContext
@@ -320,6 +320,11 @@ class NavigationBarVM : ViewModel() {
                 getProviderChangeUri(key), false, observer
             )
         }
+        mContext.contentResolver.registerContentObserver(
+            getUserLevelUri(),
+            false,
+            mUserLevelObserver
+        )
         checkDisplayProvider()
         checkSubDisplayProvider()
         checkCarriageProvider()
@@ -359,13 +364,14 @@ class NavigationBarVM : ViewModel() {
         }
     }
 
-    inner class UseLevelObserver : ContentObserver(Handler(Looper.getMainLooper())) {
+    inner class UserLevelObserver : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
             val level =
                 mContext.getGlobalInt(UserConfig.SETTINGS_USER_LEVEL, UserConfig.USER_LEVEL_3)
+            LogUtil.d(TAG, "User level change level=$level")
             mLiveData.setValue(
                 NaviBarInfo(
-                    UpdateType.UPDATE_TYPE_USE_LEVEL,
+                    UpdateType.UPDATE_TYPE_USER_LEVEL,
                     value1 = level
                 )
             )
@@ -377,6 +383,6 @@ class NavigationBarVM : ViewModel() {
         mObserverMaps.forEach { _, observer ->
             mContext.contentResolver.unregisterContentObserver(observer)
         }
-        mContext.contentResolver.unregisterContentObserver(mUseLevelObserver)
+        mContext.contentResolver.unregisterContentObserver(mUserLevelObserver)
     }
 }

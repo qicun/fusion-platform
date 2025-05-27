@@ -38,15 +38,15 @@ fun Context.setGlobalInt(key: String, value: Int) {
     Settings.Global.putInt(this.contentResolver, key, value)
 }
 
-fun getUseLoginUri(): Uri {
+fun getUserLoginUri(): Uri {
     return Settings.Global.getUriFor(UserConfig.SETTINGS_USER_LOGIN)
 }
 
-fun getUseNameUri(): Uri {
+fun getUserNameUri(): Uri {
     return Settings.Global.getUriFor(UserConfig.SETTINGS_USER_NAME)
 }
 
-fun getUseLevelUri(): Uri {
+fun getUserLevelUri(): Uri {
     return Settings.Global.getUriFor(UserConfig.SETTINGS_USER_LEVEL)
 }
 

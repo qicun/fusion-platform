@@ -72,7 +72,7 @@ class SubNavigationBarView(
                 }
             }
 
-            UpdateType.UPDATE_TYPE_USE_LEVEL -> {
+            UpdateType.UPDATE_TYPE_USER_LEVEL -> {
                 when (value1) {
                     UserConfig.USER_LEVEL_1 -> {
                         mBind.videoBtn.updateVisibilityIfChanged(false)

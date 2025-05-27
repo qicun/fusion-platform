@@ -22,7 +22,7 @@ object UpdateType {
     const val UPDATE_TYPE_SUB_DISPLAY = 2
 
     /** 用户登录 */
-    const val UPDATE_TYPE_USE_LOGIN = 3
+    const val UPDATE_TYPE_USER_LOGIN = 3
 
     /** 时间 */
     const val UPDATE_TYPE_TIME = 4
@@ -34,10 +34,10 @@ object UpdateType {
     const val UPDATE_TYPE_TEMPERATURE = 6
 
     /** 用户等级 */
-    const val UPDATE_TYPE_USE_LEVEL = 7
+    const val UPDATE_TYPE_USER_LEVEL = 7
 
     /** 用户名称 */
-    const val UPDATE_TYPE_USE_NAME = 8
+    const val UPDATE_TYPE_USER_NAME = 8
 
     /** 室外温度 */
     const val UPDATE_TYPE_EXTERNAL_TEMP = 9

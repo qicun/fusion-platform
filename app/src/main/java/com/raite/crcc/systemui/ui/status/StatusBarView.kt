@@ -16,7 +16,7 @@ import android.view.View
 import android.view.WindowManager
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
-import com.raite.crcc.common.focus.FocusManager
+import com.raite.crcc.common.util.LogUtil
 import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
@@ -61,9 +61,9 @@ class StatusBarView(
         Observer { (updateType, resId, time, v1, v2, v3, v4, v5): StatusBarInfo ->
             Plog.i(TAG, "updateType = $updateType,resid:$resId v1:$v1 v2:$v2 v3:$v3 v4:$v4 v5:$v5")
             when (updateType) {
-                UpdateType.UPDATE_TYPE_USE_LOGIN,
-                UpdateType.UPDATE_TYPE_USE_NAME,
-                UpdateType.UPDATE_TYPE_USE_LEVEL -> updateUseInfo(v1)
+                UpdateType.UPDATE_TYPE_USER_LOGIN,
+                UpdateType.UPDATE_TYPE_USER_NAME,
+                UpdateType.UPDATE_TYPE_USER_LEVEL -> updateUserInfo(v1)
                 UpdateType.UPDATE_TYPE_TIME -> updateTimeUi(time)
                 UpdateType.UPDATE_TYPE_EXTERNAL_TEMP -> updateTempUi(v5)
                 UpdateType.UPDATE_TYPE_TRAIN_NUM -> updateTrainNumUi(v5)
@@ -114,9 +114,11 @@ class StatusBarView(
     override fun onClick(v: View) {
     }
 
-    private fun updateUseInfo(isLogin: Boolean) {
+    private fun updateUserInfo(isLogin: Boolean) {
+        val userName = mDisplayContext.getGlobalString(UserConfig.SETTINGS_USER_NAME)
+        LogUtil.d(TAG, "updateUserInfo isLogin:$isLogin userName:$userName")
         if (isLogin) {
-            mBind.tvUserName.text = mDisplayContext.getGlobalString(UserConfig.SETTINGS_USER_NAME)
+            mBind.tvUserName.text = userName
         } else {
             mBind.tvUserName.text = getString(R.string.str_status_bar_use_no_login)
         }
