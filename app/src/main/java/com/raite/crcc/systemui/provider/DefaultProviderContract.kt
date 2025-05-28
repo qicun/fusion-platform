@@ -44,6 +44,19 @@ object DefaultProviderContract {
     // 更新全局按键
     const val UPDATE_GLOBAL_FOCUS_KEY_CODE: String = "update_global_focus_key_code"
 
+    const val NVM_LOG_TABLE_NAME: String = "nvm_log"
+    const val NVM_LOG_TABLE_CODE: Int = 1
+    const val NVM_LOG_TABLE_COLUMNS_TIME: String = "time"
+    const val NVM_LOG_TABLE_COLUMNS_TYPE: String = "type"
+    const val NVM_LOG_TABLE_COLUMNS_ACTION: String = "action"
+    const val NVM_LOG_TABLE_COLUMNS_REASON: String = "reason"
+    const val NVM_LOG_TABLE_OPTION_ALL: String = "all"
+    const val NVM_LOG_TABLE_OPTION_SEARCH: String = "search"
+    const val NVM_LOG_TABLE_OPTION_LATEST: String = "latest"
+    const val NVM_LOG_TABLE_LOG_MAX: Int = 2000
+    const val NVM_LOG_TABLE_LOG_DELETE: Int = 500
+
+
     fun getAllIntKey() = listOf(
         KEY_DISPLAY_TYPE,
         KEY_SUB_DISPLAY_TYPE,
