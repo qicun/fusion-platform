@@ -297,6 +297,7 @@ object HvacManagerService {
             mCarVehiclePropertyType = CarVehiclePropertyType.Float,
             mCarVehicleArea = CarVehicleArea.Global,
             mPropValueTypeClazz = Int::class.javaObjectType,
+            mFrozen = mTempFrozen,
             mReadValueParser = { carPropertyValue2HVAC1Temp10UW() },
             mPropMode = PropMode(PropMode.READ or PropMode.CHANGE),
         )
@@ -323,6 +324,7 @@ object HvacManagerService {
             mCarVehiclePropertyType = CarVehiclePropertyType.Float,
             mCarVehicleArea = CarVehicleArea.Global,
             mPropValueTypeClazz = Int::class.javaObjectType,
+            mFrozen = mTempFrozen,
             mReadValueParser = { carPropertyValue2HVAC2Temp10UW() },
             mPropMode = PropMode(PropMode.READ or PropMode.CHANGE),
         )
@@ -349,6 +351,7 @@ object HvacManagerService {
             mCarVehiclePropertyType = CarVehiclePropertyType.Float,
             mCarVehicleArea = CarVehicleArea.Global,
             mPropValueTypeClazz = Int::class.javaObjectType,
+            mFrozen = mTempFrozen,
             mReadValueParser = { carPropertyValue2HVAC3Temp10UW() },
             mPropMode = PropMode(PropMode.READ or PropMode.CHANGE),
         )
