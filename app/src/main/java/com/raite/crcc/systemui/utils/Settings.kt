@@ -31,7 +31,7 @@ fun Context.getGlobalInt(key: String, value: Int): Int {
 }
 
 fun Context.getGlobalString(key: String): String {
-    return Settings.Global.getString(this.contentResolver, key)
+    return Settings.Global.getString(this.contentResolver, key) ?: ""
 }
 
 fun Context.setGlobalInt(key: String, value: Int) {
