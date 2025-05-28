@@ -131,13 +131,14 @@ class HostScreenManager(
                 mDisplayWindowManager.updateViewLayout(mNavibar?.getRootView(), params)
                 mNavibar?.getHomeView()?.isFocusable = true
                 if (requestFocus) {
-                    GlobalDisplayFocusIndicatorManager.setRequestSystemFocusView(
-                        Display.DEFAULT_DISPLAY,
-                        DISPLAY_TYPE_NAVIGATION_BAR,
-                    )
+                    // 清除焦点
                     GlobalDisplayFocusIndicatorManager.sendMessenger(
                         Display.DEFAULT_DISPLAY,
                         MSG_CLEAR_FOCUS,
+                    )
+                    // 获取焦点
+                    GlobalDisplayFocusIndicatorManager.setRequestSystemFocusView(
+                        DISPLAY_TYPE_NAVIGATION_BAR,
                     )
                 }
 
@@ -153,12 +154,6 @@ class HostScreenManager(
                     )
                 }
             }
-        }
-    }
-
-    fun requestDisplayNaviFocus(){
-        mUiHandler.post{
-            mNavibar?.getHomeView()?.requestFocus()
         }
     }
 }

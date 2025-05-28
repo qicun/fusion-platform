@@ -125,13 +125,12 @@ class SubScreenManager(
                 mDisplayWindowManager.updateViewLayout(mStatusbar?.getRootView(), params)
                 mStatusbar?.getAvatarView()?.isFocusable = true
                 if (requestFocus) {
-                    GlobalDisplayFocusIndicatorManager.setRequestSystemFocusView(
-                        ScreenConfig.SECOND_DISPLAY_ID,
-                        SUB_DISPLAY_TYPE_STATUS_BAR,
-                    )
                     GlobalDisplayFocusIndicatorManager.sendMessenger(
                         ScreenConfig.SECOND_DISPLAY_ID,
                         MSG_CLEAR_FOCUS,
+                    )
+                    GlobalDisplayFocusIndicatorManager.setRequestSystemFocusView(
+                        SUB_DISPLAY_TYPE_STATUS_BAR,
                     )
                 }
 
@@ -174,13 +173,12 @@ class SubScreenManager(
                 mDisplayWindowManager.updateViewLayout(mNavibar?.getRootView(), params)
                 mNavibar?.getHomeView()?.isFocusable = true
                 if (requestFocus) {
-                    GlobalDisplayFocusIndicatorManager.setRequestSystemFocusView(
-                        ScreenConfig.SECOND_DISPLAY_ID,
-                        SUB_DISPLAY_TYPE_NAVIGATION_BAR,
-                    )
                     GlobalDisplayFocusIndicatorManager.sendMessenger(
                         ScreenConfig.SECOND_DISPLAY_ID,
                         MSG_CLEAR_FOCUS,
+                    )
+                    GlobalDisplayFocusIndicatorManager.setRequestSystemFocusView(
+                        SUB_DISPLAY_TYPE_NAVIGATION_BAR
                     )
                 }
 
@@ -198,17 +196,4 @@ class SubScreenManager(
             }
         }
     }
-
-    fun requestSubDisplayStatusFocus() {
-        mUiHandler.post{
-            mStatusbar?.getAvatarView()?.requestFocus()
-        }
-    }
-
-    fun requestSubDisplayNaviFocus() {
-        mUiHandler.post{
-            mNavibar?.getHomeView()?.requestFocus()
-        }
-    }
-
 }

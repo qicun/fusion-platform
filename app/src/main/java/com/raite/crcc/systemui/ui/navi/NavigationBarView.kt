@@ -13,22 +13,26 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
+import android.view.Display
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
-import com.raite.crcc.common.focus.FocusManager
+import com.raite.crcc.common.focus.FocusManager.bindGlobalFocusIndicator
 import com.raite.crcc.common.util.LogUtil
 import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
 import com.raite.crcc.systemui.common.IConfigChangedListener
 import com.raite.crcc.systemui.config.DisplayType.DISPLAY_TYPE_NAVIGATION_BAR
+import com.raite.crcc.systemui.config.ScreenConfig
 import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.data.type.DisplayState
 import com.raite.crcc.systemui.databinding.NavigationbarLayoutBinding
+import com.raite.crcc.systemui.ui.focus.indicator.GlobalDisplayFocusIndicatorManager.cleanDisplayFocusView
+import com.raite.crcc.systemui.ui.focus.indicator.GlobalDisplayFocusIndicatorManager.getLastDisplayType
 import com.raite.crcc.systemui.ui.subscreen.ScreenController
 import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.getString
@@ -102,7 +106,7 @@ class NavigationBarView(
         mViewModel.getLiveData().observeForever(observer)
         initView()
 
-        FocusManager.bindGlobalFocusIndicator(mRootView, null, DISPLAY_TYPE_NAVIGATION_BAR)
+        bindGlobalFocusIndicator(mRootView, getHomeView(), DISPLAY_TYPE_NAVIGATION_BAR)
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -264,6 +268,14 @@ class NavigationBarView(
 
     override fun onKey(view: View?, keyCode: Int, event : KeyEvent?): Boolean {
         Plog.i(TAG, "onclick onKey keyCode:$keyCode event:$event")
+        if (event?.action == KeyEvent.ACTION_DOWN
+            && getLastDisplayType() == ScreenConfig.SECOND_DISPLAY_ID
+        ) {
+            cleanDisplayFocusView(Display.DEFAULT_DISPLAY)
+            ScreenController.updateDisplayNaviFocus(focusable = true, requestFocus = true)
+            return true
+        }
+
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP && event?.action == KeyEvent.ACTION_DOWN) {
             ScreenController.updateDisplayNaviFocus(focusable = false, requestFocus = true)
             return true

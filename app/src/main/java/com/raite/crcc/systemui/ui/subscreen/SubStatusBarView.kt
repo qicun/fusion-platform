@@ -11,6 +11,7 @@ import android.annotation.DisplayContext
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
+import android.view.Display
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -24,9 +25,12 @@ import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
 import com.raite.crcc.systemui.common.IConfigChangedListener
 import com.raite.crcc.systemui.config.DisplayType.SUB_DISPLAY_TYPE_STATUS_BAR
+import com.raite.crcc.systemui.config.ScreenConfig
 import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.config.UserConfig
 import com.raite.crcc.systemui.databinding.SubStatusbarLayoutBinding
+import com.raite.crcc.systemui.ui.focus.indicator.GlobalDisplayFocusIndicatorManager.cleanDisplayFocusView
+import com.raite.crcc.systemui.ui.focus.indicator.GlobalDisplayFocusIndicatorManager.getLastDisplayType
 import com.raite.crcc.systemui.ui.status.StatusBarInfo
 import com.raite.crcc.systemui.ui.status.StatusBarVM
 import com.raite.crcc.systemui.utils.Dates
@@ -88,7 +92,11 @@ class SubStatusBarView(
         mBind.tvTime.text = Dates().getTimeFormat()
         changeStatusBarSkin()
         initView()
-        FocusManager.bindGlobalFocusIndicator(mRootView, null, SUB_DISPLAY_TYPE_STATUS_BAR)
+        FocusManager.bindGlobalFocusIndicator(
+            mRootView,
+            getAvatarView(),
+            SUB_DISPLAY_TYPE_STATUS_BAR
+        )
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -151,6 +159,15 @@ class SubStatusBarView(
 
     override fun onKey(view: View?, keyCode: Int, event : KeyEvent?): Boolean {
         Plog.i(TAG, "onclick onKey keyCode:$keyCode event:$event")
+
+        if (event?.action == KeyEvent.ACTION_DOWN
+            && getLastDisplayType() == Display.DEFAULT_DISPLAY
+        ) {
+            cleanDisplayFocusView(ScreenConfig.SECOND_DISPLAY_ID)
+            ScreenController.updateSubDisplayStatusFocus(focusable = true, requestFocus = true)
+            return true
+        }
+
         if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && event?.action == KeyEvent.ACTION_DOWN) {
             ScreenController.updateSubDisplayStatusFocus(focusable = false, requestFocus = true)
             return true
