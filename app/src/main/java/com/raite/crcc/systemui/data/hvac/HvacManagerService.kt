@@ -16,6 +16,7 @@ import com.raite.crcc.common.data.carprop.PropFrozen
 import com.raite.crcc.common.data.carprop.PropMode
 import com.raite.crcc.common.data.carprop.PropertyValue
 import com.raite.crcc.common.data.provider.CarriageHeadManager
+import com.raite.crcc.common.data.type.CarriageType
 import com.raite.crcc.common.util.LogUtil
 import com.raite.crcc.common.util.customScope
 import com.raite.crcc.systemui.data.hvac.HvacManagerService.carPropertyValue2HVAC1Temp10UW
@@ -165,14 +166,14 @@ object HvacManagerService {
      * 设置车厢温度
      */
     fun setCurrentZoneTemperature(carriage: CarriageState, temp: Float) {
-        val switch = DriveManagerService.car1AsMainCarriageCarProp.propOps.read.value.value?.value
+        val carriageHead: CarriageType = CarriageHeadManager.carriageHead.value
         LogUtil.i(mObjectTag, "setCurrentZoneTemperature, carriage: $carriage, temp: $temp"
-                + ", switch: $switch")
+                + ", carriageHead: $carriageHead")
         mTempFrozen.setFrozen()
-        if (switch?.toBoolean() == true) {
+        if (carriageHead is CarriageType.Car1) {
             mZoneTempCar1Prop.propOps.writeToRemote(temp)
             hmi1HvacControlModeCarProp.propOps.writeToRemote(carriage)
-        } else {
+        } else if (carriageHead is CarriageType.Car3) {
             mZoneTempCar2Prop.propOps.writeToRemote(temp)
             hmi2HvacControlModeCarProp.propOps.writeToRemote(carriage)
         }
@@ -275,12 +276,12 @@ object HvacManagerService {
      *空调全列控制模式=4
      */
     fun setHvacControlMode(carriage: CarriageState) {
-        val switch = DriveManagerService.car1AsMainCarriageCarProp.propOps.read.value.value?.value
-        LogUtil.i(mObjectTag, "setHvacControlMode, carriage: $carriage, switch: $switch")
+        val carriageHead: CarriageType = CarriageHeadManager.carriageHead.value
+        LogUtil.i(mObjectTag, "setHvacControlMode, carriage: $carriage, carriageHead: $carriageHead")
         mTempFrozen.setFrozen()
-        if (switch?.toBoolean() == true) {
+        if (carriageHead is CarriageType.Car1) {
             hmi1HvacControlModeCarProp.propOps.writeToRemote(carriage)
-        } else {
+        } else if (carriageHead is CarriageType.Car3) {
             hmi2HvacControlModeCarProp.propOps.writeToRemote(carriage)
         }
     }

@@ -15,6 +15,7 @@ import android.view.Display
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.raite.crcc.cluster.data.drive.DriveManagerService
+import com.raite.crcc.common.data.provider.CarriageHeadManager
 import com.raite.crcc.common.util.LogUtil
 import com.raite.crcc.systemui.App
 import com.raite.crcc.systemui.config.CctvConfig
@@ -424,6 +425,12 @@ class NavigationBarVM : ViewModel() {
                 HvacManagerService.hvacModeCar3Prop.propOps.read.collectLatest {
                     LogUtil.d(TAG, "hvacModeCar3Prop collectLatest:$it")
                     mHvacModeCar3State = it.value?.value
+                }
+            }
+
+            launch {
+                CarriageHeadManager.carriageHead.collectLatest {
+                    LogUtil.d(TAG, "carriageHead collectLatest:$it")
                 }
             }
         }
