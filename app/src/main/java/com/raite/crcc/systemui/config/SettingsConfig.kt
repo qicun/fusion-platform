@@ -67,4 +67,9 @@ object SettingsConfig {
         "${PREFIX}_action_help_fragment_running_state_open"
     const val ACTION_HELP_FRAGMENT_BRAKE_OPEN = "${PREFIX}_action_help_fragment_brake_open"
     const val ACTION_HELP_FRAGMENT_TRACK_OPEN = "${PREFIX}_action_help_fragment_track_open"
+
+    /**
+     * 打开工程模式页
+     */
+    const val ACTION_ENGINE_MODE_ACTIVITY_OPEN = "${PREFIX}_action_engine_mode_activity_open"
 }

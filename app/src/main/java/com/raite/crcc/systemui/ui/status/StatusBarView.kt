@@ -10,28 +10,37 @@ package com.raite.crcc.systemui.ui.status
 import android.annotation.DisplayContext
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
+import android.view.Display
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.raite.crcc.common.util.LogUtil
+import com.raite.crcc.systemui.App
 import com.raite.crcc.systemui.CmdQueue
 import com.raite.crcc.systemui.R
 import com.raite.crcc.systemui.common.BaseView
 import com.raite.crcc.systemui.common.IConfigChangedListener
+import com.raite.crcc.systemui.config.SettingsConfig
 import com.raite.crcc.systemui.config.UpdateType
 import com.raite.crcc.systemui.config.UserConfig
 import com.raite.crcc.systemui.databinding.StatusbarLayoutBinding
 import com.raite.crcc.systemui.utils.Dates
 import com.raite.crcc.systemui.utils.DisplayWindowManager
 import com.raite.crcc.systemui.utils.Plog
+import com.raite.crcc.systemui.utils.Tools
 import com.raite.crcc.systemui.utils.UiUtil.setRaiteBackgroundColor
 import com.raite.crcc.systemui.utils.UiUtil.setRaiteTextColor
 import com.raite.crcc.systemui.utils.getGlobalString
 import com.raite.crcc.systemui.utils.getString
 import com.raite.crcc.systemui.utils.loge
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -53,6 +62,10 @@ class StatusBarView(
     private var mRootView: View
     private lateinit var mBind: StatusbarLayoutBinding
     private val TAG = "StatusBarView"
+
+    // 连续点击10次后进入工程模式
+    private var mJump2EngineModeJob: Job? = null
+    private var mClick2EngineModeCount = 0
 
     /**
      * 回调状态
@@ -112,6 +125,24 @@ class StatusBarView(
         mBind.statusView.setOnTouchListener { _, event ->
             // todo 控制下拉面板是否显示隐藏
             return@setOnTouchListener false
+        }
+        mBind.tvTime.setOnClickListener {
+            // 点击10次进入工程模式界面
+            jump2EngineMode()
+        }
+    }
+
+    private fun jump2EngineMode() {
+        mClick2EngineModeCount++
+        if (mClick2EngineModeCount >= 10) {
+            val intent = Intent(SettingsConfig.ACTION_ENGINE_MODE_ACTIVITY_OPEN)
+            Tools.openApp(context = App.mContext, intent, Display.DEFAULT_DISPLAY)
+            return
+        }
+        mJump2EngineModeJob?.cancel()
+        mJump2EngineModeJob = mViewModel.viewModelScope.launch {
+            delay(1000L)
+            mClick2EngineModeCount = 0
         }
     }
 
