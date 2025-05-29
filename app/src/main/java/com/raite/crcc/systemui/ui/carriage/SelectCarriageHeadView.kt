@@ -86,11 +86,6 @@ class SelectCarriageHeadView @JvmOverloads constructor(
             LogUtil.i(mObjectTag, "tvCancelButton onClick")
             SelectCarriageHeadManager.setPrepareSelectMainCab(CarriageType.Unknown)
         }
-
-        mBinding.tvLoad.setOnClickListener {
-            LogUtil.i(mObjectTag, "tvLoad onClick")
-            SelectCarriageHeadManager.hideDialog()
-        }
     }
 
     private fun updateConfirmViewVisible(type: CarriageType) {
