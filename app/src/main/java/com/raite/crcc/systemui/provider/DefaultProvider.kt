@@ -140,10 +140,17 @@ class DefaultProvider : ContentProvider() {
                     values?.getAsString(DefaultProviderContract.NVM_LOG_TABLE_COLUMNS_ACTION)
                 val reason =
                     values?.getAsString(DefaultProviderContract.NVM_LOG_TABLE_COLUMNS_REASON)
+                val domain =
+                    values?.getAsString(DefaultProviderContract.NVM_LOG_TABLE_COLUMNS_DOMAIN)
 
                 if(type != null && time !== null && action != null) {
                     mNvmLogDbDao.insertLog(
-                        NvmLog(time = time, type = type, action = action, reason = reason))
+                        NvmLog(
+                            time = time,
+                            type = type,
+                            action = action,
+                            domain = domain,
+                            reason = reason))
                 }
 
                 // 当日志条目数超过NVM_LOG_TABLE_LOG_MAX，删除最早的NVM_LOG_TABLE_LOG_DELETE条

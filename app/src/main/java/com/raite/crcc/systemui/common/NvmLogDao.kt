@@ -46,6 +46,6 @@ interface NvmLogDao {
     /**
      * 获取最新的count条日志
      */
-    @Query("SELECT * from nvm_log ORDER BY id DESC LIMIT :count")
+    @Query("SELECT * from nvm_log ORDER BY id ASC LIMIT :count")
     fun getLatestLog(count: Int):Cursor
 }

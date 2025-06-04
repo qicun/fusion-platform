@@ -49,6 +49,7 @@ object DefaultProviderContract {
     const val NVM_LOG_TABLE_COLUMNS_TIME: String = "time"
     const val NVM_LOG_TABLE_COLUMNS_TYPE: String = "type"
     const val NVM_LOG_TABLE_COLUMNS_ACTION: String = "action"
+    const val NVM_LOG_TABLE_COLUMNS_DOMAIN: String = "domain"
     const val NVM_LOG_TABLE_COLUMNS_REASON: String = "reason"
     const val NVM_LOG_TABLE_OPTION_ALL: String = "all"
     const val NVM_LOG_TABLE_OPTION_SEARCH: String = "search"

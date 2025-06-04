@@ -9,5 +9,6 @@ data class NvmLog(
     val time: Long,
     val type: Int, //0 normal; 1 alarm; 2 fault;
     val action: String,
-    val reason: String?
+    val domain: String?,
+    val reason: String?,
 )
