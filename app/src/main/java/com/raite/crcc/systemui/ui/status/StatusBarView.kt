@@ -35,6 +35,7 @@ import com.raite.crcc.systemui.utils.Plog
 import com.raite.crcc.systemui.utils.Tools
 import com.raite.crcc.systemui.utils.UiUtil.setRaiteBackgroundColor
 import com.raite.crcc.systemui.utils.UiUtil.setRaiteTextColor
+import com.raite.crcc.systemui.utils.getGlobalInt
 import com.raite.crcc.systemui.utils.getGlobalString
 import com.raite.crcc.systemui.utils.getString
 import com.raite.crcc.systemui.utils.loge
@@ -77,7 +78,7 @@ class StatusBarView(
             when (updateType) {
                 UpdateType.UPDATE_TYPE_USER_LOGIN,
                 UpdateType.UPDATE_TYPE_USER_NAME,
-                UpdateType.UPDATE_TYPE_USER_LEVEL -> updateUserInfo(v1)
+                UpdateType.UPDATE_TYPE_USER_LEVEL -> updateUserInfo()
                 UpdateType.UPDATE_TYPE_TIME -> updateTimeUi(time)
                 UpdateType.UPDATE_TYPE_EXTERNAL_TEMP -> updateTempUi(v5)
                 UpdateType.UPDATE_TYPE_TRAIN_NUM -> updateTrainNumUi(v5)
@@ -149,10 +150,14 @@ class StatusBarView(
     override fun onClick(v: View) {
     }
 
-    private fun updateUserInfo(isLogin: Boolean) {
+    private fun updateUserInfo() {
+        val userLogin = mDisplayContext.getGlobalInt(
+            UserConfig.SETTINGS_USER_LOGIN,
+            UserConfig.USER_LOGIN_NOT_ID
+        )
         val userName = mDisplayContext.getGlobalString(UserConfig.SETTINGS_USER_NAME)
-        LogUtil.d(TAG, "updateUserInfo isLogin:$isLogin userName:$userName")
-        if (isLogin) {
+        LogUtil.d(TAG, "updateUserInfo userLogin:$userLogin userName:$userName")
+        if (userLogin == UserConfig.USER_LOGIN_ALREADY_ID) {
             mBind.tvUserName.text = userName
         } else {
             mBind.tvUserName.text = getString(R.string.str_status_bar_use_no_login)
