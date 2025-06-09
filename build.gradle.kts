@@ -58,7 +58,7 @@ fun genAutoVersionName(baseVersionName: String, snapshot: Boolean, versionCode: 
     return builder.toString()
 }
 
-fun getGxatekMavenUsername(): String {
+fun getRaiteMavenUsername(): String {
     var username = ""
     kotlin.runCatching {
         val localProperties = Properties().apply {
@@ -66,14 +66,14 @@ fun getGxatekMavenUsername(): String {
                 load(stream)
             }
         }
-        username = localProperties.getProperty("maven.gxatek.username")
+        username = localProperties.getProperty("maven.raite.username")
     }.onFailure {
         // ignore
     }
     return username
 }
 
-fun getGxatekMavenPassword(): String {
+fun getRaiteMavenPassword(): String {
     var password = ""
     kotlin.runCatching {
         val localProperties = Properties().apply {
@@ -81,7 +81,7 @@ fun getGxatekMavenPassword(): String {
                 load(stream)
             }
         }
-        password = localProperties.getProperty("maven.gxatek.password")
+        password = localProperties.getProperty("maven.raite.password")
     }.onFailure {
         // ignore
     }
@@ -117,21 +117,21 @@ val autoVersionName = genAutoVersionName(
     "${baseVersionName}${mavenArtifactIdSuffix}", snapshot, autoVersionCode,
 )
 val autoMavenVersionName = genAutoMavenVersionName(baseVersionName, snapshot)
-val gxatekPassword = getGxatekMavenPassword()
-val gxatekUsername = getGxatekMavenUsername()
+val raitePassword = getRaiteMavenPassword()
+val raiteUsername = getRaiteMavenUsername()
 
 println("autoVersionCode: $autoVersionCode")
 println("autoVersionName: $autoVersionName")
 println("autoMavenVersionName: $autoMavenVersionName")
-println("gxatekPassword: $gxatekPassword")
-println("gxatekUsername: $gxatekUsername")
+println("raitePassword: $raitePassword")
+println("raiteUsername: $raiteUsername")
 
 rootProject.ext["autoVersionCode"] = autoVersionCode
 rootProject.ext["autoVersionName"] = autoVersionName
 rootProject.ext["autoMavenVersionName"] = autoMavenVersionName
 rootProject.ext["mavenArtifactIdSuffix"] = mavenArtifactIdSuffix
-rootProject.ext["gxatekPassword"] = gxatekPassword
-rootProject.ext["gxatekUsername"] = gxatekUsername
+rootProject.ext["raitePassword"] = raitePassword
+rootProject.ext["raiteUsername"] = raiteUsername
 
 configurations.all {
     resolutionStrategy.cacheDynamicVersionsFor(10, TimeUnit.MINUTES)

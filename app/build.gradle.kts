@@ -21,13 +21,6 @@ android {
     }
 
     signingConfigs {
-        create("syncore_desay_platform") {
-            // 星河德赛平台系统签名
-            storeFile = file("../keystore/syncore_desay_platform.jks")
-            storePassword = "android"
-            keyAlias = "androidplatform"
-            keyPassword = "android"
-        }
         create("rail_platform") {
             // 唐车平台系统签名
             storeFile = file("../keystore/rail_platform.keystore")
