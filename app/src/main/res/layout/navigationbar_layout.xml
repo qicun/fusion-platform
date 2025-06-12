@@ -44,11 +44,12 @@
             android:id="@+id/mcDownBtn"
             style="@style/nb_btn_temperature"
             android:background="@drawable/nv_left_white"
-            android:focusable="true"
-            app:layout_constraintTop_toTopOf="parent"
+            android:clickable="false"
+            android:focusable="false"
+            android:visibility="invisible"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            android:clickable="true" />
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/mcTv"
@@ -62,12 +63,13 @@
             android:id="@+id/mcUpBtn"
             style="@style/nb_btn_temperature"
             android:background="@drawable/nv_right_white"
-            android:focusable="true"
-            app:layout_constraintTop_toTopOf="parent"
+            android:clickable="false"
+            android:focusable="false"
+            android:visibility="invisible"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@id/mcTv"
             app:layout_constraintEnd_toStartOf="@id/airBtn"
-            android:clickable="true" />
+            app:layout_constraintStart_toEndOf="@id/mcTv"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <ImageButton
             android:id="@+id/airBtn"
@@ -86,12 +88,13 @@
             android:id="@+id/tempDownBtn"
             style="@style/nb_btn_temperature"
             android:background="@drawable/nv_left_blue"
-            android:focusable="true"
-            app:layout_constraintTop_toTopOf="parent"
+            android:clickable="false"
+            android:focusable="false"
+            android:visibility="invisible"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@id/airBtn"
             app:layout_constraintEnd_toStartOf="@id/tempTv"
-            android:clickable="true" />
+            app:layout_constraintStart_toEndOf="@id/airBtn"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/tempTv"
@@ -105,11 +108,12 @@
             android:id="@+id/tempUpBtn"
             style="@style/nb_btn_temperature"
             android:background="@drawable/nv_right_red"
-            android:focusable="true"
-            app:layout_constraintTop_toTopOf="parent"
+            android:clickable="false"
+            android:focusable="false"
+            android:visibility="invisible"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            android:clickable="true" />
+            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
