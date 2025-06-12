@@ -114,6 +114,7 @@ class SubStatusBarView(
             Plog.i(TAG, "onclick setOnTouchListener motionEvent:$motionEvent")
             false
         }
+        mRootView.systemUiVisibility= View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
     }
 
     private fun changeStatusBarSkin() {

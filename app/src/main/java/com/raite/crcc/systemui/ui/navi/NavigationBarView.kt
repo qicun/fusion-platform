@@ -11,7 +11,9 @@ import android.annotation.DisplayContext
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
+import android.inputmethodservice.InputMethodService
 import android.os.Handler
+import android.os.IBinder
 import android.os.Looper
 import android.view.Display
 import android.view.KeyEvent
@@ -281,6 +283,25 @@ class NavigationBarView(
             return true
         }
         return false
+    }
+
+    override fun setImeWindowStatus(
+        displayId: Int,
+        token: IBinder?,
+        vis: Int,
+        backDisposition: Int,
+        showImeSwitcher: Boolean
+    ) {
+        if (mDisplayId != displayId) {
+            return
+        }
+        val isKeyboardVisible = vis and InputMethodService.IME_VISIBLE != 0
+        Plog.w(TAG,"setImeWindowStatus $isKeyboardVisible")
+        if(isKeyboardVisible){
+            mBind.root.visibility = View.GONE
+        }else{
+            mBind.root.visibility = View.VISIBLE
+        }
     }
 
 }

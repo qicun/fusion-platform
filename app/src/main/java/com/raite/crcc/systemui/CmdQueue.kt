@@ -23,6 +23,9 @@ import com.android.internal.view.AppearanceRegion
 import com.raite.crcc.systemui.common.MessageCallback
 import com.raite.crcc.systemui.config.ServiceConfig
 import com.raite.crcc.systemui.utils.Plog
+import android.inputmethodservice.InputMethodService
+import android.inputmethodservice.InputMethodService.BACK_DISPOSITION_DEFAULT
+import android.view.Display.INVALID_DISPLAY
 
 /**
  * @Author lsh
@@ -31,6 +34,13 @@ import com.raite.crcc.systemui.utils.Plog
  */
 class CmdQueue(mContext: Context) : IStatusBar.Stub(), DisplayManager.DisplayListener {
     private val mLock = Any()
+
+    /**
+     * The last ID of the display where IME window for which we received setImeWindowStatus
+     * event.
+     */
+    private var mLastUpdatedImeDisplayId = INVALID_DISPLAY
+    private val mHideNavBarForKeyboard = true
 
     companion object {
         private const val TAG = "CmdQueue"
@@ -170,8 +180,23 @@ class CmdQueue(mContext: Context) : IStatusBar.Stub(), DisplayManager.DisplayLis
     ) {
         Plog.i(
             TAG,
-            "setImeWindowStatus displayId:$displayId token:$token backDisposition:$backDisposition showImeSwitcher:$showImeSwitcher isMultiClientImeEnabled:$isMultiClientImeEnabled"
+            "setImeWindowStatus displayId:$displayId token:$token vis:$vis" +
+                    "backDisposition:$backDisposition showImeSwitcher:$showImeSwitcher"
         )
+        // 系统配置显示软件盘时隐藏导航栏
+        if (mHideNavBarForKeyboard) {
+            synchronized(mLock) {
+                mHandler.removeMessages(MSG_SHOW_IME_BUTTON)
+                val args = SomeArgs.obtain()
+                args.argi1 = displayId
+                args.argi2 = vis
+                args.argi3 = backDisposition
+                args.argi4 = if (showImeSwitcher) 1 else 0
+                args.arg1 = token
+                val m = mHandler.obtainMessage(MSG_SHOW_IME_BUTTON, args)
+                m.sendToTarget()
+            }
+        }
     }
 
     @Throws(RemoteException::class)
@@ -607,7 +632,48 @@ class CmdQueue(mContext: Context) : IStatusBar.Stub(), DisplayManager.DisplayLis
                         mCallbacks[i].onDisplayReady(msg.arg1)
                     }
                 }
+
+                MSG_SHOW_IME_BUTTON -> {
+                    args = msg.obj as SomeArgs
+                    handleShowImeButton(
+                        args.argi1 /* displayId */, args.arg1 as IBinder /* token */,
+                        args.argi2 /* vis */, args.argi3 /* backDisposition */,
+                        args.argi4 != 0 /* showImeSwitcher */
+                    );
+                }
             }
         }
     }
+
+    private fun handleShowImeButton(
+        displayId: Int, token: IBinder, vis: Int, backDisposition: Int,
+        showImeSwitcher: Boolean
+    ) {
+        if (displayId == INVALID_DISPLAY) return
+        if (mLastUpdatedImeDisplayId != displayId && mLastUpdatedImeDisplayId != INVALID_DISPLAY) {
+            // Set previous NavBar's IME window status as invisible when IME
+            // window switched to another display for single-session IME case.
+            sendImeInvisibleStatusForPrevNavBar()
+        }
+        for (i in mCallbacks.indices) {
+            mCallbacks[i].setImeWindowStatus(
+                displayId, token, vis, backDisposition,
+                showImeSwitcher
+            )
+        }
+        mLastUpdatedImeDisplayId = displayId
+    }
+
+    private fun sendImeInvisibleStatusForPrevNavBar() {
+        for (i in mCallbacks.indices) {
+            mCallbacks[i].setImeWindowStatus(
+                mLastUpdatedImeDisplayId,
+                null,
+                /* token */InputMethodService.IME_INVISIBLE,
+                BACK_DISPOSITION_DEFAULT,
+                false /* showImeSwitcher */
+            )
+        }
+    }
+
 }
